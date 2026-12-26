@@ -11,6 +11,8 @@
 8. Added offline HTML, real Edge capture, aggregate export and interval chart. Replaced an ambiguous label selector with a role locator. All 16 selections, download and 375px page-width check passed. Ruff initially traversed third-party cache files; scoped it to project sources.
 9. Rebuilt in a new local virtual environment from locked cached wheels, using the original pinned workbook. All CSV and HTML hashes matched, 15 tests passed, Ruff check and formatting passed. Dashboard checks passed again. Power BI measures and the remote Actions workflow remain unverified. This checkpoint preceded publication.
 
+10. Published [the public repository](https://github.com/Unpapamericano/retail-retention-lab) and [aggregate dashboard](https://unpapamericano.github.io/retail-retention-lab/). The [Windows CI run](https://github.com/Unpapamericano/retail-retention-lab/actions/runs/51991271958) and [Pages deployment](https://github.com/Unpapamericano/retail-retention-lab/actions/runs/51991286951) passed. The deployed HTML matched the Git blob. The optional full remote source rebuild was skipped on push.
+
 ## Reproduce from the lab root
 
 ```powershell

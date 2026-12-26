@@ -1,10 +1,12 @@
 # Retail Retention Lab | Is 90 days too early to call churn?
 
+**[Open the interactive dashboard →](https://unpapamericano.github.io/retail-retention-lab/)** · [Inspect the SQL](retention.sql) · [Check the automated tests](https://github.com/Unpapamericano/retail-retention-lab/actions/workflows/checks.yml)
+
 **29.62% of buyers who had not reordered by day 90 returned by day 180.** That is 781 of 2,637 buyers without an early repeat, in 18 cohorts observed for the full six-month window. A day-90 reminder deserves a controlled test, not automatic credit for later sales.
 
 [Doncho Panayotov](https://github.com/Unpapamericano) · Python · DuckDB SQL · 1,067,371 UCI transaction lines · [Decision memo & experiment](DECISION.md) · [Power BI handoff](POWER_BI.md)
 
-![Real dashboard capture showing the 90-day rate and the same-sample comparison](preview.png)
+[![Real dashboard capture showing the 90-day rate and the same-sample comparison](preview.png)](https://unpapamericano.github.io/retail-retention-lab/)
 
 **Explore without installing anything:** download [dashboard.html](dashboard.html) using GitHub's Download raw file button, then open it locally. It works offline. Select **Same cohorts through 180 days** to hold the population constant. Exclude the opening month to see the effect of incomplete purchase history.
 
@@ -73,7 +75,7 @@ See [profile.json](profile.json) for the eight source headers, timestamps and co
 
 - Including the 32 mature September 2011 starters gives 2,484 / 5,281 = **47.04%**. The other 597 buyers lack full individual follow-up. September's 22 / 32 is not an estimate for all 189 September starters.
 - History starts on 2009-12-01 at 07:45. Earlier purchases are invisible. The first cohort may include established buyers; excluding December 2009 gives 1,876 / 4,294 = **43.69%**. This sensitivity check does not eliminate left truncation.
-- Local verification: 15 automated tests across `test_retention.py` and `test_report.py`, plus 16 dashboard filter combinations, CSV export and a mobile width check. [CI](.github/workflows/checks.yml) is configured but has not been run on GitHub. The real run independently groups the SQL-filtered lines in Python and checks every monthly denominator and numerator. This cross-check shares the line filter; it is not independent validation of source completeness. Two full executions produced identical aggregate CSV hashes.
+- Local verification: 15 automated tests across `test_retention.py` and `test_report.py`, plus 16 dashboard filter combinations, CSV export and a mobile width check. [CI](.github/workflows/checks.yml) runs the offline checks on Windows. The full UCI download and rebuild are optional on manual dispatch. The real run independently groups the SQL-filtered lines in Python and checks every monthly denominator and numerator. This cross-check shares the line filter; it is not independent validation of source completeness. Two full executions produced identical aggregate CSV hashes.
 
 ## Attribution
 
