@@ -1,0 +1,14 @@
+data/
+.venv/
+.uv-cache/
+__pycache__/
+*.pyc
+*.tmp
+.ruff_cache/
+*.zip
+.env
+.env.*
+*.xlsx
+*.duckdb
+*.part
+node_modules/

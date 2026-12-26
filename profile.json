@@ -1,0 +1,36 @@
+{
+  "workbook_sha256": "bcbe73b35f5b7babf197fb0cb983a11f5d9ff929078d4aa53d171b1f2df2e980",
+  "columns": [
+    "Invoice",
+    "StockCode",
+    "Description",
+    "Quantity",
+    "InvoiceDate",
+    "Price",
+    "Customer ID",
+    "Country"
+  ],
+  "sheets": [
+    {
+      "name": "Year 2009-2010",
+      "rows": 525461,
+      "start": "2009-12-01 07:45:00",
+      "end": "2010-12-09 20:01:00",
+      "missing_customer": 107927
+    },
+    {
+      "name": "Year 2010-2011",
+      "rows": 541910,
+      "start": "2010-12-01 08:26:00",
+      "end": "2011-12-09 12:50:00",
+      "missing_customer": 135080
+    }
+  ],
+  "eligible_lines": 805549,
+  "customer_invoices": 36969,
+  "cross_sheet_customer_invoices": 776,
+  "multiple_timestamp_invoices": 64,
+  "identified_buyers": 5878,
+  "mature_buyers": 5281,
+  "mature_repeaters": 2484
+}
