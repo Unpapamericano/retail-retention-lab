@@ -1,0 +1,71 @@
+{
+  "train_buyers": 1283,
+  "train_returns": 447,
+  "test_buyers": 419,
+  "test_returns": 96,
+  "excluded": 935,
+  "zero_breadth": 0,
+  "last_train_label": "2011-02-27 13:57:00",
+  "first_test_decision": "2011-03-01 12:36:00",
+  "baseline": {
+    "mean_prediction": 0.348402,
+    "brier": 0.190851,
+    "roc_auc": 0.5,
+    "average_precision": 0.229117
+  },
+  "logistic": {
+    "mean_prediction": 0.342856,
+    "brier": 0.188592,
+    "roc_auc": 0.56508,
+    "average_precision": 0.271382
+  },
+  "brier_delta": -0.002259,
+  "block_range": [
+    -0.007284,
+    0.001438
+  ],
+  "months": [
+    {
+      "cohort": "2010-12-01",
+      "buyers": 64,
+      "returns": 13,
+      "forecast": 0.356667,
+      "brier_delta": -0.005748
+    },
+    {
+      "cohort": "2011-01-01",
+      "buyers": 42,
+      "returns": 7,
+      "forecast": 0.340295,
+      "brier_delta": 0.003082
+    },
+    {
+      "cohort": "2011-02-01",
+      "buyers": 84,
+      "returns": 20,
+      "forecast": 0.336113,
+      "brier_delta": -0.001226
+    },
+    {
+      "cohort": "2011-03-01",
+      "buyers": 103,
+      "returns": 22,
+      "forecast": 0.344594,
+      "brier_delta": 0.002662
+    },
+    {
+      "cohort": "2011-04-01",
+      "buyers": 64,
+      "returns": 16,
+      "forecast": 0.344318,
+      "brier_delta": -0.000875
+    },
+    {
+      "cohort": "2011-05-01",
+      "buyers": 62,
+      "returns": 18,
+      "forecast": 0.335071,
+      "brier_delta": -0.013281
+    }
+  ]
+}

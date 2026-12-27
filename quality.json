@@ -1,0 +1,206 @@
+{
+  "line_disposition": {
+    "cancellation": 18744,
+    "eligible": 805549,
+    "missing_customer": 243007,
+    "price": 71
+  },
+  "violations": {
+    "orphan_cohorts": 0,
+    "orphan_windows": 0,
+    "star_join_drift": 0,
+    "duplicate_window_keys": 0,
+    "invalid_source": 0,
+    "duplicate_invoice_keys": 0,
+    "duplicate_outcomes": 0,
+    "orphan_lines": 0,
+    "orphan_orders": 0,
+    "orphan_outcomes": 0,
+    "invalid_repeat": 0,
+    "cross_window_errors": 0,
+    "unbalanced_coverage": 0,
+    "unbalanced_filter": 0
+  },
+  "rules": [
+    {
+      "rule_id": "orphan_cohorts",
+      "expected": "Zero violations: orphan cohorts",
+      "observed": 0,
+      "affected_records": 0,
+      "severity": "BLOCKER",
+      "status": "PASS",
+      "remediation": "Inspect the grain, source values and transformation joins; rebuild before release."
+    },
+    {
+      "rule_id": "orphan_windows",
+      "expected": "Zero violations: orphan windows",
+      "observed": 0,
+      "affected_records": 0,
+      "severity": "BLOCKER",
+      "status": "PASS",
+      "remediation": "Inspect the grain, source values and transformation joins; rebuild before release."
+    },
+    {
+      "rule_id": "star_join_drift",
+      "expected": "Zero violations: star join drift",
+      "observed": 0,
+      "affected_records": 0,
+      "severity": "BLOCKER",
+      "status": "PASS",
+      "remediation": "Inspect the grain, source values and transformation joins; rebuild before release."
+    },
+    {
+      "rule_id": "duplicate_window_keys",
+      "expected": "Zero violations: duplicate window keys",
+      "observed": 0,
+      "affected_records": 0,
+      "severity": "BLOCKER",
+      "status": "PASS",
+      "remediation": "Inspect the grain, source values and transformation joins; rebuild before release."
+    },
+    {
+      "rule_id": "invalid_source",
+      "expected": "Zero violations: invalid source",
+      "observed": 0,
+      "affected_records": 0,
+      "severity": "BLOCKER",
+      "status": "PASS",
+      "remediation": "Inspect the grain, source values and transformation joins; rebuild before release."
+    },
+    {
+      "rule_id": "duplicate_invoice_keys",
+      "expected": "Zero violations: duplicate invoice keys",
+      "observed": 0,
+      "affected_records": 0,
+      "severity": "BLOCKER",
+      "status": "PASS",
+      "remediation": "Inspect the grain, source values and transformation joins; rebuild before release."
+    },
+    {
+      "rule_id": "duplicate_outcomes",
+      "expected": "Zero violations: duplicate outcomes",
+      "observed": 0,
+      "affected_records": 0,
+      "severity": "BLOCKER",
+      "status": "PASS",
+      "remediation": "Inspect the grain, source values and transformation joins; rebuild before release."
+    },
+    {
+      "rule_id": "orphan_lines",
+      "expected": "Zero violations: orphan lines",
+      "observed": 0,
+      "affected_records": 0,
+      "severity": "BLOCKER",
+      "status": "PASS",
+      "remediation": "Inspect the grain, source values and transformation joins; rebuild before release."
+    },
+    {
+      "rule_id": "orphan_orders",
+      "expected": "Zero violations: orphan orders",
+      "observed": 0,
+      "affected_records": 0,
+      "severity": "BLOCKER",
+      "status": "PASS",
+      "remediation": "Inspect the grain, source values and transformation joins; rebuild before release."
+    },
+    {
+      "rule_id": "orphan_outcomes",
+      "expected": "Zero violations: orphan outcomes",
+      "observed": 0,
+      "affected_records": 0,
+      "severity": "BLOCKER",
+      "status": "PASS",
+      "remediation": "Inspect the grain, source values and transformation joins; rebuild before release."
+    },
+    {
+      "rule_id": "invalid_repeat",
+      "expected": "Zero violations: invalid repeat",
+      "observed": 0,
+      "affected_records": 0,
+      "severity": "BLOCKER",
+      "status": "PASS",
+      "remediation": "Inspect the grain, source values and transformation joins; rebuild before release."
+    },
+    {
+      "rule_id": "cross_window_errors",
+      "expected": "Zero violations: cross window errors",
+      "observed": 0,
+      "affected_records": 0,
+      "severity": "BLOCKER",
+      "status": "PASS",
+      "remediation": "Inspect the grain, source values and transformation joins; rebuild before release."
+    },
+    {
+      "rule_id": "unbalanced_coverage",
+      "expected": "Zero violations: unbalanced coverage",
+      "observed": 0,
+      "affected_records": 0,
+      "severity": "BLOCKER",
+      "status": "PASS",
+      "remediation": "Inspect the grain, source values and transformation joins; rebuild before release."
+    },
+    {
+      "rule_id": "unbalanced_filter",
+      "expected": "Zero violations: unbalanced filter",
+      "observed": 0,
+      "affected_records": 0,
+      "severity": "BLOCKER",
+      "status": "PASS",
+      "remediation": "Inspect the grain, source values and transformation joins; rebuild before release."
+    },
+    {
+      "rule_id": "pinned_mix_cancellation",
+      "expected": "18744 rows on pinned release",
+      "observed": 18744,
+      "affected_records": 0,
+      "severity": "WARNING",
+      "status": "PASS",
+      "remediation": "Review the source version and eligibility changes; do not silently rebaseline."
+    },
+    {
+      "rule_id": "pinned_mix_eligible",
+      "expected": "805549 rows on pinned release",
+      "observed": 805549,
+      "affected_records": 0,
+      "severity": "WARNING",
+      "status": "PASS",
+      "remediation": "Review the source version and eligibility changes; do not silently rebaseline."
+    },
+    {
+      "rule_id": "pinned_mix_missing_customer",
+      "expected": "243007 rows on pinned release",
+      "observed": 243007,
+      "affected_records": 0,
+      "severity": "WARNING",
+      "status": "PASS",
+      "remediation": "Review the source version and eligibility changes; do not silently rebaseline."
+    },
+    {
+      "rule_id": "pinned_mix_price",
+      "expected": "71 rows on pinned release",
+      "observed": 71,
+      "affected_records": 0,
+      "severity": "WARNING",
+      "status": "PASS",
+      "remediation": "Review the source version and eligibility changes; do not silently rebaseline."
+    },
+    {
+      "rule_id": "identity_coverage",
+      "expected": "All lines linkable for a population-wide estimate",
+      "observed": 243007,
+      "affected_records": 243007,
+      "severity": "WARNING",
+      "status": "FAIL",
+      "remediation": "Restrict interpretation to identified buyers. Do not impute identity."
+    },
+    {
+      "rule_id": "source_volume",
+      "expected": "Historical snapshot; no live freshness SLA",
+      "observed": 1067371,
+      "affected_records": 0,
+      "severity": "INFORMATION",
+      "status": "PASS",
+      "remediation": "A new release requires explicit watermark and hash review."
+    }
+  ]
+}

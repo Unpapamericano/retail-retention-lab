@@ -1,64 +1,1199 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Repeat purchase | Retail Retention Lab</title>
-<style>
-:root{--ink:#132f38;--sub:#47616b;--green:#00675e;--border:#d9e2df;--amber:#a44616}*{box-sizing:border-box}body{margin:0;background:#f4f6f3;color:var(--ink);font:16px/1.5 'Segoe UI',sans-serif;font-variant-numeric:tabular-nums}a{color:var(--green);text-underline-offset:3px}main,header>div{max-width:1260px;margin:auto;padding:0 32px}header{background:#102e36;color:white}header>div,.row{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}header>div{min-height:62px;padding-block:10px}header a{color:white;font-size:14px}.logo{display:flex;align-items:center;gap:12px;font-weight:650}.mark{width:26px;height:26px;border-radius:50%;border:5px solid #6bddbf;border-right-color:#ffb978;transform:rotate(-30deg)}h1,h2,p{margin:0}h1{font-size:clamp(30px,4vw,44px);line-height:1.13;letter-spacing:-1.6px}h2{font-size:20px;letter-spacing:-.4px}p,small,footer{color:var(--sub);font-size:14px}.intro{margin:31px 0 20px}.tag{color:var(--green);font-size:12px;letter-spacing:1.6px;text-transform:uppercase;font-weight:bold;margin-bottom:6px}.intro p{margin-top:8px;font-size:16px}button,select{font:inherit;font-weight:600;cursor:pointer;background:white;color:var(--green);border:1px solid #90aba5;padding:9px 14px;border-radius:7px;min-height:44px}button:hover,select:hover{background:#e5f4ed}button[aria-pressed=true]{background:var(--green);color:white;border-color:var(--green)}:focus-visible{outline:3px solid #bc521a;outline-offset:3px}.controls{justify-content:flex-start;gap:20px;margin-bottom:18px;font-size:14px}.controls label{display:flex;align-items:center;gap:8px}.controls input{width:19px;height:19px;accent-color:var(--green)}#days{display:flex;gap:4px}article,.summary{background:white;border:1px solid var(--border);border-radius:12px;padding:22px}.summary,.panels{display:grid;grid-template-columns:repeat(4,1fr);margin:16px 0}.summary{padding:18px 0}.summary>div{padding:0 24px;border-left:1px solid var(--border)}.summary>div:first-child{border:0}.summary b{display:block;font-size:34px;letter-spacing:-1px;line-height:1.35}.summary>div:first-child b{color:var(--green)}.summary small{display:block}.panels{grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:16px}article{min-width:0}svg{display:block;width:100%;margin-top:14px}svg text{font-family:inherit;fill:var(--sub);font-size:13px}.scroll{overflow:auto}#plot{min-width:630px}.legend,.note{font-size:13px;margin-top:8px}.legend{display:flex;flex-wrap:wrap;gap:15px}.note{border-left:3px solid #ca692b;background:#ffF5e9;padding:11px 12px;color:#693517}.bar{height:13px;border-radius:3px;background:#edf2f0;overflow:hidden}.bar div{height:100%;background:#76b9ac}.bar.active div{background:#00675e}.bucket{margin:15px 0}.bucket .row{margin-bottom:5px;font-size:14px}table{width:100%;border-spacing:4px;text-align:right;font-size:14px;white-space:nowrap}th,td{padding:9px 12px;border-radius:4px}th:first-child{text-align:left}thead th{color:var(--sub)}tr:hover th{background:#eef1ee}td.sel{box-shadow:inset 0 0 0 2px var(--ink)}details{margin:20px 0;max-width:90ch}summary{cursor:pointer;font-weight:600}details p{margin-top:10px}footer{padding:16px 0 36px;border-top:1px solid var(--border)}
-@media(max-width:950px){.panels{grid-template-columns:1fr}.summary{grid-template-columns:1fr 1fr;gap:14px}.summary>div:nth-child(3){border:0}}@media(max-width:620px){main,header>div{padding-inline:14px}article{padding:14px}.summary>div{padding:0 10px}.summary b{font-size:26px}.summary{gap:10px}.controls{gap:12px}#days button{padding-inline:10px}.intro{margin-top:20px}header a{font-size:12px}.logo{font-size:14px}small{font-size:13px}}
-</style></head>
-<body><header><div><span class="logo"><span class="mark"></span>Retail Retention Lab</span><a href="https://github.com/Unpapamericano">Doncho Panayotov ↗</a></div></header>
-<main><div class="intro row"><div><div class="tag">Customer analytics &nbsp; / &nbsp; Online Retail II</div><h1>Who comes back to buy again?</h1><p>Distinct invoices after the first observed purchase · Identified buyers only</p></div><button id="download">↓ Export selection</button></div>
-<div class="row controls"><div id="days" role="group" aria-label="Repeat purchase window"></div><label>Sample <select id="sample"><option value="available">All complete cohorts</option><option value="matched">Same cohorts through 180 days</option></select></label><label><input id="exclude" type="checkbox">Exclude opening month</label></div>
-<noscript>Enable JavaScript or open retention.csv for the 90-day table.</noscript>
-<section class="summary" id="summary" aria-live="polite" aria-label="Results"></section>
-<div class="panels"><article><h2 id="chartTitle">Repeat purchase by entry month</h2><p>Each point represents one monthly cohort, not a calendar sales total.</p><div class="scroll" tabindex="0" aria-label="Cohort chart; exact results in the table below"><svg id="plot" viewBox="0 0 710 236" role="img" aria-labelledby="chartTitle"></svg></div><p class="legend"><span style="color:#00675e">● Cohort rate</span><span>↕ 95% Wilson interval</span><span style="color:#a44616">┄ Pooled rate</span></p></article>
-<article><h2>How soon do buyers return?</h2><p id="matched"></p><div id="bars"></div><div id="takeaway" class="note"></div></article></div>
-<article><h2>Cumulative repeat purchase by cohort</h2><p>Rates use the same buyers within a row. Outline = selected window. A dash means insufficient follow-up.</p><div class="scroll" tabindex="0" aria-label="Monthly rates"><table><thead><tr><th scope="col">First purchase</th><th scope="col">Buyers</th><th scope="col">Returned</th><th scope="col">30 days</th><th scope="col">60 days</th><th scope="col">90 days</th><th scope="col">180 days</th></tr></thead><tbody id="grid"></tbody></table></div></article>
-<details><summary>Definitions, uncertainty and limitations</summary><p>Returned means a different eligible invoice strictly after the first and no later than the selected horizon. Positive price and quantity only; C-prefixed cancellations excluded. Counts use one event per customer and invoice across both sheets. Only fully observable entry months are included. Pooled rate = total returning buyers / total eligible buyers.</p><p>Records run from 1 Dec 2009 to 9 Dec 2011. The first month may include existing buyers. Anonymous lines cannot be linked. The 95% Wilson intervals describe a hypothetical independent binomial process; the observed rates are exact for this extract. The intervals do not capture selection bias, seasonality or missing history. These are associations, not intervention effects.</p></details>
-<footer>Source: Daqing Chen, <a href="https://doi.org/10.24432/C5CG6D">UCI Online Retail II</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> · Filtered, consolidated and aggregated locally. No customer IDs.</footer></main>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>90-day repeat purchase analysis with DuckDB | Doncho Panayotov</title>
+    <link rel="canonical" href="https://unpapamericano.github.io/retail-retention-lab/">
+<meta name="description" content="See why 90 days without a purchase is not proof of churn. Explore SQL cohorts, time to repeat and a model backtest on 1,067,371 UCI Online Retail II lines.">
+<meta name="author" content="Doncho Panayotov">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Crect width=%2232%22 height=%2232%22 rx=%225%22 fill=%22%2310233f%22/%3E%3Ctext x=%223%22 y=%2222%22 font-size=%2218%22 fill=%22white%22%3EDP%3C/text%3E%3C/svg%3E">
+<meta property="og:type" content="website">
+<meta property="og:title" content="90-day repeat purchase analysis with DuckDB | Doncho Panayotov">
+<meta property="og:description" content="See why 90 days without a purchase is not proof of churn. Explore SQL cohorts, time to repeat and a model backtest on 1,067,371 UCI Online Retail II lines.">
+<meta property="og:url" content="https://unpapamericano.github.io/retail-retention-lab/">
+<meta property="og:image" content="https://unpapamericano.github.io/retail-retention-lab/preview.png">
+<meta property="og:image:alt" content="Repeat purchase dashboard with UCI cohort rates and 95% Wilson intervals">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="90-day repeat purchase analysis with DuckDB | Doncho Panayotov">
+<meta name="twitter:description" content="See why 90 days without a purchase is not proof of churn. Explore SQL cohorts, time to repeat and a model backtest on 1,067,371 UCI Online Retail II lines.">
+<meta name="twitter:image" content="https://unpapamericano.github.io/retail-retention-lab/preview.png">
+<meta name="twitter:image:alt" content="Retail retention cohort comparison">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebPage", "name": "90-day repeat purchase analysis with DuckDB | Doncho Panayotov", "url": "https://unpapamericano.github.io/retail-retention-lab/", "description": "See why 90 days without a purchase is not proof of churn. Explore SQL cohorts, time to repeat and a model backtest on 1,067,371 UCI Online Retail II lines.", "author": {"@type": "Person", "name": "Doncho Panayotov", "url": "https://unpapamericano.github.io/engineering-portfolio/", "sameAs": "https://github.com/Unpapamericano"}, "mainEntity": {"@type": "Dataset", "name": "Retail Retention Lab: monthly repeat purchase counts", "description": "Identified buyers and repeaters per fully observed entry month at 30, 60, 90 and 180 days.", "creator": {"@type": "Person", "name": "Doncho Panayotov", "url": "https://unpapamericano.github.io/engineering-portfolio/", "sameAs": "https://github.com/Unpapamericano"}, "license": "https://creativecommons.org/licenses/by/4.0/", "isBasedOn": "https://doi.org/10.24432/C5CG6D", "url": "https://unpapamericano.github.io/retail-retention-lab/#evidence", "distribution": {"@type": "DataDownload", "contentUrl": "https://unpapamericano.github.io/retail-retention-lab/windows.csv", "encodingFormat": "text/csv"}}, "about": {"@type": "SoftwareSourceCode", "name": "Retail Retention Lab", "codeRepository": "https://github.com/Unpapamericano/retail-retention-lab", "programmingLanguage": ["Python", "SQL"], "author": {"@type": "Person", "name": "Doncho Panayotov", "url": "https://unpapamericano.github.io/engineering-portfolio/", "sameAs": "https://github.com/Unpapamericano"}}}</script>
+    <noscript
+      ><style>
+        #overview,
+        #timing,
+        #switcher {
+          display: none !important;
+        }
+      </style></noscript
+    >
+    <style>
+      :root {
+        --ink: #132f38;
+        --sub: #47616b;
+        --green: #00675e;
+        --border: #d9e2df;
+        --amber: #a44616;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: #f4f6f3;
+        color: var(--ink);
+        font:
+          16px/1.5 "Segoe UI",
+          sans-serif;
+        font-variant-numeric: tabular-nums;
+      }
+      a {
+        color: var(--green);
+        text-underline-offset: 3px;
+      }
+      main,
+      header > div {
+        max-width: 1260px;
+        margin: auto;
+        padding: 0 32px;
+      }
+      header {
+        background: #102e36;
+        color: white;
+      }
+      header > div,
+      .row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 14px;
+        flex-wrap: wrap;
+      }
+      header > div {
+        min-height: 62px;
+        padding-block: 10px;
+      }
+      header a {
+        color: white;
+        font-size: 14px;
+      }
+      .logo {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        font-weight: 650;
+      }
+      .mark {
+        width: 26px;
+        height: 26px;
+        border-radius: 50%;
+        border: 5px solid #6bddbf;
+        border-right-color: #ffb978;
+        transform: rotate(-30deg);
+      }
+      h1,
+      h2,
+      p {
+        margin: 0;
+      }
+      h1 {
+        font-size: clamp(30px, 4vw, 44px);
+        line-height: 1.13;
+        letter-spacing: -1.6px;
+      }
+      h2 {
+        font-size: 20px;
+        letter-spacing: -0.4px;
+      }
+      p,
+      small,
+      footer {
+        color: var(--sub);
+        font-size: 14px;
+      }
+      .intro {
+        margin: 31px 0 20px;
+      }
+      .tag {
+        color: var(--green);
+        font-size: 12px;
+        letter-spacing: 1.6px;
+        text-transform: uppercase;
+        font-weight: bold;
+        margin-bottom: 6px;
+      }
+      .intro p {
+        margin-top: 8px;
+        font-size: 16px;
+      }
+      button,
+      select {
+        font: inherit;
+        font-weight: 600;
+        cursor: pointer;
+        background: white;
+        color: var(--green);
+        border: 1px solid #90aba5;
+        padding: 9px 14px;
+        border-radius: 7px;
+        min-height: 44px;
+      }
+      button:hover,
+      select:hover {
+        background: #e5f4ed;
+      }
+      button[aria-pressed="true"] {
+        background: var(--green);
+        color: white;
+        border-color: var(--green);
+      }
+      :focus-visible {
+        outline: 3px solid #bc521a;
+        outline-offset: 3px;
+      }
+      .controls {
+        justify-content: flex-start;
+        gap: 20px;
+        margin-bottom: 18px;
+        font-size: 14px;
+      }
+      .controls label {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+      .controls input {
+        width: 19px;
+        height: 19px;
+        accent-color: var(--green);
+      }
+      #days {
+        display: flex;
+        gap: 4px;
+      }
+      article,
+      .summary {
+        background: white;
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        padding: 22px;
+      }
+      .summary,
+      .panels {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        margin: 16px 0;
+      }
+      .summary {
+        padding: 18px 0;
+      }
+      .summary > div {
+        padding: 0 24px;
+        border-left: 1px solid var(--border);
+      }
+      .summary > div:first-child {
+        border: 0;
+      }
+      .summary b {
+        display: block;
+        font-size: 34px;
+        letter-spacing: -1px;
+        line-height: 1.35;
+      }
+      .summary > div:first-child b {
+        color: var(--green);
+      }
+      .summary small {
+        display: block;
+      }
+      .panels {
+        grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+        gap: 16px;
+      }
+      article {
+        min-width: 0;
+      }
+      svg {
+        display: block;
+        width: 100%;
+        margin-top: 14px;
+      }
+      svg text {
+        font-family: inherit;
+        fill: var(--sub);
+        font-size: 13px;
+      }
+      .scroll {
+        overflow: auto;
+      }
+      #plot {
+        min-width: 630px;
+      }
+      .legend,
+      .note {
+        font-size: 13px;
+        margin-top: 8px;
+      }
+      .legend {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 15px;
+      }
+      .note {
+        border-left: 3px solid #ca692b;
+        background: #fff5e9;
+        padding: 11px 12px;
+        color: #693517;
+      }
+      .bar {
+        height: 13px;
+        border-radius: 3px;
+        background: #edf2f0;
+        overflow: hidden;
+      }
+      .bar div {
+        height: 100%;
+        background: #76b9ac;
+      }
+      .bar.active div {
+        background: #00675e;
+      }
+      .bucket {
+        margin: 15px 0;
+      }
+      .bucket .row {
+        margin-bottom: 5px;
+        font-size: 14px;
+      }
+      table {
+        width: 100%;
+        border-spacing: 4px;
+        text-align: right;
+        font-size: 14px;
+        white-space: nowrap;
+      }
+      th,
+      td {
+        padding: 9px 12px;
+        border-radius: 4px;
+      }
+      th:first-child {
+        text-align: left;
+      }
+      thead th {
+        color: var(--sub);
+      }
+      tr:hover th {
+        background: #eef1ee;
+      }
+      td.sel {
+        box-shadow: inset 0 0 0 2px var(--ink);
+      }
+      details {
+        margin: 20px 0;
+        max-width: 90ch;
+      }
+      summary {
+        cursor: pointer;
+        font-weight: 600;
+      }
+      details p {
+        margin-top: 10px;
+      }
+      footer {
+        padding: 16px 0 36px;
+        border-top: 1px solid var(--border);
+      }
+      @media (max-width: 950px) {
+        .panels {
+          grid-template-columns: 1fr;
+        }
+        .summary {
+          grid-template-columns: 1fr 1fr;
+          gap: 14px;
+        }
+        .summary > div:nth-child(3) {
+          border: 0;
+        }
+      }
+      @media (max-width: 620px) {
+        main,
+        header > div {
+          padding-inline: 14px;
+        }
+        article {
+          padding: 14px;
+        }
+        .summary > div {
+          padding: 0 10px;
+        }
+        .summary b {
+          font-size: 26px;
+        }
+        .summary {
+          gap: 10px;
+        }
+        .controls {
+          gap: 12px;
+        }
+        #days button {
+          padding-inline: 10px;
+        }
+        .intro {
+          margin-top: 20px;
+        }
+        header a {
+          font-size: 12px;
+        }
+        .logo {
+          font-size: 14px;
+        }
+        small {
+          font-size: 13px;
+        }
+      }
+    </style>
+    <style>
+      :root {
+  --ink: #10233f;
+  --sub: #41576d;
+  --green: #124fc3;
+  --border: #d2dfec;
+  --amber: #9a4009;
+}
+body {
+  background: #f7f9fc;
+  font-family: Inter, "Segoe UI", system-ui, sans-serif;
+  line-height: 1.55;
+}
+[hidden] {
+  display: none !important;
+}
+.skip {
+  position: absolute;
+  left: 8px;
+  top: -100px;
+  background: white;
+  padding: 12px;
+  z-index: 2;
+}
+.skip:focus {
+  top: 8px;
+}
+header {
+  background: #10233f;
+}
+header nav,
+#switcher {
+  display: flex;
+  align-items: center;
+  gap: 22px;
+  flex-wrap: wrap;
+}
+header a {
+  display: inline-flex;
+  align-items: center;
+  text-decoration: none;
+  min-height: 44px;
+  font-weight: 600;
+}
+header a:hover {
+  text-decoration: underline;
+}
+.initials {
+  border: 1px solid #8daadc;
+  padding: 5px 7px;
+  border-radius: 6px;
+  letter-spacing: -0.3px;
+}
+.hero {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 28px;
+  padding: 32px 0 25px;
+}
+.hero p {
+  margin-top: 12px;
+  max-width: 76ch;
+  font-size: 17px;
+}
+.hero strong {
+  color: var(--ink);
+}
+.figure {
+  padding-left: 34px;
+  border-left: 1px solid #b7c8db;
+  display: grid;
+  gap: 6px;
+  color: var(--sub);
+  font-size: 14px;
+}
+.figure strong {
+  font-size: clamp(38px, 4.5vw, 62px);
+  letter-spacing: -2px;
+  line-height: 1.12;
+  color: #00675e;
+}
+#switcher {
+  border-bottom: 1px solid #bacbdd;
+  gap: 20px;
+  scroll-margin-top: 12px;
+}
+#switcher button,
+#switcher a {
+  font-size: 16px;
+  background: none;
+  border: none;
+  border-bottom: 3px solid transparent;
+  color: var(--sub);
+  padding: 10px 0;
+  border-radius: 0;
+  font-weight: 600;
+  min-height: 46px;
+  text-decoration: none;
+}
+#switcher button[aria-pressed="true"],
+#switcher :hover {
+  border-color: var(--green);
+  color: var(--green);
+}
+.intro {
+  margin: 18px 0;
+}
+.intro h2,
+.brief h2 {
+  font-size: 25px;
+  line-height: 1.2;
+}
+.intro p {
+  font-size: 15px;
+  margin-top: 4px;
+}
+.controls {
+  margin-bottom: 8px;
+  gap: 16px;
+}
+.controls label,
+#landmarks,
+#days {
+  flex-wrap: wrap;
+  max-width: 100%;
+}
+select {
+  max-width: 100%;
+}
+.range {
+  margin: 6px 0;
+  font-size: 14px;
+}
+.range summary {
+  color: var(--green);
+  padding: 6px 0;
+}
+.range .controls {
+  margin-top: 8px;
+}
+button,
+select {
+  border-color: #758aa7;
+}
+button:hover,
+select:hover {
+  background: #e8f0fe;
+}
+button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+:focus-visible {
+  outline: 3px solid #b34508;
+  outline-offset: 3px;
+}
+header :focus-visible {
+  outline-color: #ffbf89;
+}
+.bar div {
+  background: #398375;
+}
+.bar {
+  background: #e5efee;
+}
+.scroll {
+  max-width: 100%;
+}
+.scroll:focus-visible {
+  outline-offset: 0;
+}
+#empty {
+  padding: 18px;
+  background: #fff2df;
+  color: #6b3104;
+  margin-top: 15px;
+}
+.brief {
+  padding-block: 26px;
+  border-top: 1px solid #c2d1df;
+  scroll-margin-top: 8px;
+}
+.brief p {
+  font-size: 16px;
+  margin: 10px 0;
+  max-width: 79ch;
+}
+.brief article p {
+  font-size: 15px;
+}
+.brief h3 {
+  margin: 0;
+  font-size: 19px;
+  letter-spacing: -0.3px;
+}
+.brief a {
+  font-weight: 600;
+}
+.brief table {
+  margin-block: 12px;
+}
+.brief td {
+  background: #f0f5fc;
+}
+.brief dl {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 12px;
+  margin: 18px 0;
+}
+.brief dt {
+  font-weight: 650;
+  font-size: 20px;
+}
+.brief dd {
+  margin: 0;
+  color: var(--sub);
+}
+#reference summary {
+  padding: 10px 0;
+}
+.brief details {
+  max-width: none;
+}
+code {
+  overflow-wrap: anywhere;
+}
+footer {
+  line-height: 1.9;
+}
+@media (max-width: 900px) {
+  .hero {
+    grid-template-columns: 1fr;
+    gap: 13px;
+  }
+  .figure {
+    padding: 0;
+    border-left: 0;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+  .figure strong {
+    font-size: 32px;
+  }
+  .hero p {
+    font-size: 16px;
+  }
+}
+@media (max-width: 620px) {
+  header nav {
+    gap: 12px;
+  }
+  header > div {
+    gap: 0;
+  }
+  header a {
+    font-size: 13px;
+  }
+  #switcher {
+    gap: 8px 14px;
+  }
+  #switcher button,
+  #switcher a {
+    font-size: 14px;
+  }
+  #switcher a {
+    padding: 0;
+    min-height: 30px;
+  }
+  .hero {
+    padding: 22px 0 14px;
+  }
+  .tag {
+    letter-spacing: 1px;
+    font-size: 11px;
+  }
+  .controls {
+    gap: 9px;
+  }
+  .summary {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .summary small {
+    font-size: 12px;
+  }
+  .summary b {
+    font-size: 24px;
+  }
+  .figure span {
+    font-size: 12px;
+  }
+  .brief dl {
+    grid-template-columns: 1fr;
+    gap: 4px;
+  }
+  .brief dd {
+    margin-bottom: 12px;
+  }
+  .scroll {
+    border-bottom: 1px solid var(--border);
+  }
+  .intro h2,
+  .brief h2 {
+    font-size: 22px;
+  }
+}
+@media (max-width: 360px) {
+  #days button {
+    font-size: 13px;
+    padding: 7px;
+  }
+  .logo {
+    font-size: 14px;
+  }
+  header a {
+    font-size: 12px;
+  }
+  .hero p {
+    font-size: 15px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  button,
+  select {
+    transition:
+      background-color 0.16s ease,
+      color 0.16s ease;
+  }
+  .summary b {
+    animation: appear 0.18s ease-out;
+  }
+  @keyframes appear {
+    from {
+      opacity: 0.55;
+      transform: translateY(2px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+}
+@media print {
+  header,
+  #switcher,
+  button,
+  .controls,
+  .range {
+    display: none;
+  }
+  .panels {
+    display: block;
+  }
+  .scroll {
+    overflow: visible;
+  }
+  table {
+    font-size: 10px;
+  }
+  article {
+    break-inside: avoid;
+  }
+}
+
+    </style>
+  </head>
+  <body>
+    <a href="#main" class="skip">Skip to analysis</a>
+    <header>
+      <div>
+        <a class="logo" href="https://unpapamericano.github.io/engineering-portfolio/"
+          ><span class="initials">DP</span> Doncho Panayotov</a
+        >
+        <nav aria-label="Resources">
+          <a href="#decision">Decision memo</a><a href="#evidence">Data &amp; methods</a
+          ><a href="https://github.com/Unpapamericano/retail-retention-lab">GitHub ↗</a>
+        </nav>
+      </div>
+    </header>
+    <main id="main">
+      <div class="hero">
+        <div>
+          <div class="tag">Retail retention lab &nbsp; / &nbsp; UCI Online Retail II</div>
+          <h1>Is 90 days too early to call churn?</h1>
+          <p>
+            Of 2,637 buyers who had not reordered by day 90,
+            <strong>781 returned by day 180.</strong> Test a reminder against a holdout before taking
+            credit for those sales.
+          </p>
+          <p>Customer history matters: excluding the opening month lowers 90-day repeat from
+            <strong>46.90% to 43.69%</strong>. These rates describe identified buyers, not the anonymous lines.</p>
+        </div>
+        <div class="figure"><strong>29.62%</strong><span>Late return rate · 18 cohorts</span></div>
+      </div>
+      <nav id="switcher" aria-label="Analysis views">
+        <button id="overviewBtn" aria-pressed="true" aria-controls="overview">Cohort rates</button>
+        <button id="timingBtn" aria-pressed="false" aria-controls="timing">Time to repeat</button>
+        <a href="#customer-mix">Buyer segments ↓</a><a href="#decision">Model evaluation ↓</a>
+        <a href="#evidence">Methods &amp; source checks ↓</a>
+      </nav>
+      <aside aria-label="Executive decision brief" class="note"><strong>Decision brief.</strong>
+        The highest-spending 1% contributed 31.89% of adjusted gross order value, so an average buyer is a poor guide to budget.
+        Do not target reminders with the basket model: it predicted more returns than occurred in later cohorts,
+        and a return prediction is not a treatment effect.</aside>
+      <section id="overview">
+        <div class="intro row">
+          <div>
+            <h2>Repeat purchase by cohort</h2>
+            <p>Choose an elapsed window and entry months. Each buyer counts once.</p>
+          </div>
+          <button id="download">↓ Export selection</button>
+        </div>
+        <div class="row controls">
+          <div id="days" role="group" aria-label="Repeat purchase window"></div>
+          <label
+            >Sample
+            <select id="sample">
+              <option value="available">All complete cohorts</option>
+              <option value="matched">Same cohorts through 180 days</option>
+            </select></label
+          ><label><input id="exclude" type="checkbox" />Exclude opening month</label>
+        </div>
+        <details class="range">
+          <summary>Filter entry months</summary>
+          <div class="row controls">
+            <label
+              >From
+              <select id="fromMonth"></select></label
+            ><label
+              >Through
+              <select id="toMonth"></select></label
+            ><button id="reset">Reset filters</button>
+          </div>
+          <p>
+            These controls affect the selected cohort table and trend, not the independent 180-day
+            reference.
+          </p>
+        </details>
+        <p id="empty" role="status" hidden>
+          No complete cohorts match these dates. Change the range or reset the filters.
+        </p>
+        <div id="results">
+          <section class="summary" id="summary" aria-live="polite" aria-label="Results"></section>
+          <div class="panels">
+            <article>
+              <h2 id="chartTitle">Repeat purchase by entry month</h2>
+              <p>Each point represents one monthly cohort, not a calendar sales total.</p>
+              <div
+                class="scroll"
+                tabindex="0"
+                aria-label="Cohort chart; exact results in the table below"
+              >
+                <svg id="plot" viewBox="0 0 710 236" role="img" aria-labelledby="chartTitle"></svg>
+              </div>
+              <p class="legend">
+                <span style="color: #00675e">● Cohort rate</span><span>↕ 95% Wilson interval</span
+                ><span style="color: #a44616">┄ Pooled rate</span>
+              </p>
+            </article>
+            <article>
+              <h2>How soon do buyers return?</h2>
+              <p id="matched"></p>
+              <div id="bars"></div>
+              <div id="takeaway" class="note"></div>
+            </article>
+          </div>
+          <article>
+            <h2>Cumulative repeat purchase by cohort</h2>
+            <p>
+              Rates use the same buyers within a row. Outline = selected window. A dash means
+              insufficient follow-up.
+            </p>
+            <div class="scroll" tabindex="0" aria-label="Monthly rates">
+              <table>
+                <thead>
+                  <tr>
+                    <th scope="col">First purchase</th>
+                    <th scope="col">Buyers</th>
+                    <th scope="col">Returned</th>
+                    <th scope="col">30 days</th>
+                    <th scope="col">60 days</th>
+                    <th scope="col">90 days</th>
+                    <th scope="col">180 days</th>
+                  </tr>
+                </thead>
+                <tbody id="grid"></tbody>
+              </table>
+            </div>
+          </article>
+        </div>
+        <details>
+          <summary>Definitions, uncertainty and limitations</summary>
+          <p>
+            Returned means a different eligible invoice strictly after the first and no later than the
+            selected horizon. Positive price and quantity only; C-prefixed cancellations excluded.
+            Counts use one event per customer and invoice across both sheets. Only fully observable
+            entry months are included. Pooled rate = total returning buyers / total eligible buyers.
+          </p>
+          <p>
+            Records run from 1 Dec 2009 to 9 Dec 2011. The first month may include existing buyers.
+            Anonymous lines cannot be linked. The 95% Wilson intervals describe a hypothetical
+            independent binomial process; the observed rates are exact for this extract. The intervals
+            do not capture selection bias, seasonality or missing history. These are associations, not
+            intervention effects.
+          </p>
+        </details>
+      </section>
+      <section id="timing" hidden>
+  <div class="intro row">
+    <div>
+      <div class="tag">Time to first repeat &nbsp; / &nbsp; Online Retail II</div>
+      <h2>When do buyers come back?</h2>
+      <p>Among buyers still waiting for a second purchase, how many return in the next 30 days?</p>
+    </div>
+    <button id="exportTiming">↓ Export intervals</button>
+  </div>
+  <div class="row controls">
+    <strong>Days since first purchase</strong>
+    <div
+      role="group"
+      aria-label="Days elapsed"
+      id="landmarks"
+      style="display: flex; flex-wrap: wrap; gap: 4px"
+    ></div>
+  </div>
+  <section id="timingMetrics" class="summary" aria-label="Timing results" aria-live="polite"></section>
+  <div class="panels">
+    <article>
+      <h2>Chance of a first repeat in the next 30 days</h2>
+      <p>Each row starts with a different set of buyers who have not yet returned.</p>
+      <div id="conditionalBars"></div>
+      <p class="legend">Kaplan–Meier estimates · common scale from 0% to 30%</p>
+    </article>
+    <article>
+      <h2>Check against observed counts</h2>
+      <p style="margin: 8px 0">
+        Only the 18 entry months with 180 days of follow-up. No censoring adjustment.
+      </p>
+      <div id="fixedCheck" aria-live="polite"></div>
+      <div class="note">
+        A lower rate later does not prove that waiting reduces demand. Earlier repeat buyers have
+        already left the group.
+      </div>
+      <p style="margin-top: 16px">
+        This view uses all identified buyers for the estimate, regardless of the cohort filters on the
+        other page.
+      </p>
+    </article>
+  </div>
+  <article>
+    <h2>Risk set audit</h2>
+    <p>
+      Start is exclusive; end is inclusive. Buyers leave after their first repeat or when observation
+      ends.
+    </p>
+    <div class="scroll" tabindex="0" aria-label="First repeat risk table">
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">Elapsed days</th>
+            <th scope="col">At start</th>
+            <th scope="col">First repeats</th>
+            <th scope="col">Censored</th>
+            <th scope="col">Next 30 days</th>
+            <th scope="col">By interval end</th>
+          </tr>
+        </thead>
+        <tbody id="riskTable"></tbody>
+      </table>
+    </div>
+  </article>
+  <details>
+    <summary>How to interpret these estimates</summary>
+    <p>
+      All buyers contribute until their next observed qualifying invoice or the last timestamp in the
+      dataset. At each event time, multiply the probability of still waiting by one minus the share
+      returning among those still observed. Tied events count before buyers leave observation. The
+      conditional rate is one minus the ratio of survival at the end and start of the interval.
+    </p>
+    <p>
+      The estimate assumes non-informative censoring. Seasonal purchase patterns and changes in customer
+      mix may violate this assumption. The matched check uses a different population and is not a causal
+      control. A buyer who has not returned is not necessarily lost.
+    </p>
+  </details>
+</section>
 <script>
-'use strict';
-const rows=[{"month":"2009-12-01","buyers":955,"30":318,"60":497,"90":586,"180":748},{"month":"2010-01-01","buyers":383,"30":76,"60":157,"90":200,"180":283},{"month":"2010-02-01","buyers":374,"30":84,"60":143,"90":197,"180":259},{"month":"2010-03-01","buyers":443,"30":78,"60":153,"90":195,"180":267},{"month":"2010-04-01","buyers":294,"30":51,"60":93,"90":120,"180":183},{"month":"2010-05-01","buyers":254,"30":45,"60":69,"90":94,"180":150},{"month":"2010-06-01","buyers":270,"30":55,"60":84,"90":107,"180":171},{"month":"2010-07-01","buyers":186,"30":39,"60":63,"90":83,"180":121},{"month":"2010-08-01","buyers":162,"30":35,"60":63,"90":87,"180":96},{"month":"2010-09-01","buyers":243,"30":55,"60":95,"90":112,"180":129},{"month":"2010-10-01","buyers":377,"30":83,"60":140,"90":153,"180":184},{"month":"2010-11-01","buyers":325,"30":89,"60":104,"90":114,"180":142},{"month":"2010-12-01","buyers":76,"30":5,"60":11,"90":12,"180":25},{"month":"2011-01-01","buyers":71,"30":17,"60":20,"90":29,"180":36},{"month":"2011-02-01","buyers":124,"30":22,"60":34,"90":40,"180":60},{"month":"2011-03-01","buyers":179,"30":33,"60":53,"90":76,"180":98},{"month":"2011-04-01","buyers":106,"30":16,"60":37,"90":42,"180":58},{"month":"2011-05-01","buyers":111,"30":20,"60":40,"90":49,"180":67},{"month":"2011-06-01","buyers":108,"30":29,"60":41,"90":54},{"month":"2011-07-01","buyers":102,"30":30,"60":47,"90":58},{"month":"2011-08-01","buyers":106,"30":19,"60":38,"90":54},{"month":"2011-09-01","buyers":189,"30":42,"60":87},{"month":"2011-10-01","buyers":221,"30":63}];
-const $=id=>document.getElementById(id), windows=[30,60,90,180];
-let day=90, selection=[];
-const count=n=>n.toLocaleString('en-US'), pct=p=>(100*p).toFixed(2)+'%';
-const date=r=>new Date(r.month+'T00:00:00Z').toLocaleDateString('en-GB',{year:'numeric',month:'short',timeZone:'UTC'});
-const sum=(data,key)=>data.reduce((s,r)=>s+r[key],0);
-function interval(k,n){
- const z=1.959964,p=k/n,a=1+z*z/n,b=(p+z*z/(2*n))/a,c=z*Math.sqrt(p*(1-p)/n+z*z/(4*n*n))/a;
- return [b-c,b+c];
-}
-function chart(data,rate){
- const x=i=>58+627*i/(data.length-1),y=p=>202-182*p;
- let svg='';
- for(const t of [0,.25,.5,.75,1])svg+=`<path stroke="#dce6e2" d="M44 ${y(t)}H706"/><text x="38" y="${y(t)+4}" text-anchor="end">${100*t}%</text>`;
- svg+=`<path d="M44 ${y(rate)}H706" stroke="#a44616" stroke-dasharray="5 4" stroke-width="2"/>`;
- const points=data.map((r,i)=>`${x(i)},${y(r[day]/r.buyers)}`).join(' ');
- svg+=`<polyline points="${points}" stroke="#00675e" stroke-width="2.3" fill="none"/>`;
- data.forEach((r,i)=>{
-  const p=r[day]/r.buyers,[lo,hi]=interval(r[day],r.buyers);
-  svg+=`<g><title>${date(r)}: ${r[day]}/${r.buyers} · ${pct(p)} (${pct(lo)}–${pct(hi)})</title><path d="M${x(i)} ${y(lo)}V${y(hi)}" stroke="#488d82" stroke-width="2"/><circle cx="${x(i)}" cy="${y(p)}" r="4.7" stroke="white" stroke-width="1.3" fill="#00675e"/></g>`;
-  if(i===data.length-1||(i%4===0&&i<data.length-2))svg+=`<text x="${x(i)}" y="226" text-anchor="middle">${date(r).replace(' 20'," ’")}</text>`;
- });
- $('plot').innerHTML=svg;
-}
-function render(){
- const base=rows.filter((r,i)=>i||!$('exclude').checked),fixed=base.filter(r=>180 in r);
- selection=$('sample').value==='matched'?fixed:base.filter(r=>day in r);
- const n=sum(selection,'buyers'),k=sum(selection,day),p=k/n,m=sum(fixed,'buyers');
- const [lo,hi]=interval(k,n);
- for(const b of $('days').children)b.setAttribute('aria-pressed',String(+b.value===day));
- $('summary').innerHTML=[[day+'-day repeat rate',pct(p),'95% interval: '+pct(lo)+' – '+pct(hi)],['Eligible buyers',count(n),'One count per customer'],['Returning buyers',count(k),count(n-k)+' did not repeat in time'],['Complete cohorts',selection.length,date(selection[0])+' – '+date(selection.at(-1))]].map(([label,v,hint])=>`<div><small>${label}</small><b>${v}</b><small>${hint}</small></div>`).join('');
- chart(selection,p);
- $('matched').textContent=`Fixed sample · ${count(m)} buyers across ${fixed.length} cohorts`;
- $('bars').innerHTML=windows.map(d=>{const rate=sum(fixed,d)/m;return `<div class="bucket"><div class="row"><span>By day ${d}</span><b>${pct(rate)}</b></div><div class="bar ${d===day?'active':''}"><div style="width:${100*rate}%"></div></div></div>`}).join('');
- $('takeaway').textContent=`${count(sum(fixed,180)-sum(fixed,90))} more buyers made their first repeat purchase between days 91 and 180. No campaign effect is implied.`;
- $('grid').innerHTML=selection.map(r=>`<tr><th scope="row">${date(r)}</th><td>${count(r.buyers)}</td><td>${count(r[day])}</td>`+windows.map(d=>{if(!(d in r))return '<td>—</td>';const p=r[d]/r.buyers;return `<td class="${d===day?'sel':''}" style="background:hsl(169 46% ${95-39*p}%);color:#082f30">${pct(p)}</td>`}).join('')+'</tr>').join('');
-}
-for(const d of windows){const b=document.createElement('button');b.value=d;b.textContent=d+' days';b.onclick=()=>{day=d;render()};$('days').append(b)}
-$('exclude').onchange=$('sample').onchange=render;
-$('download').onclick=()=>{
- const csv=['cohort,days,buyers,repeaters,repeat_pct',...selection.map(r=>[r.month,day,r.buyers,r[day],(100*r[day]/r.buyers).toFixed(2)].join(','))].join('\r\n');
- const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download=`repeat-${day}d.csv`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
-};
-render();
-</script></body></html>
+  (() => {
+    const curve = [{"start_day":0,"end_day":30,"at_risk":5878,"events":1353,"censored":130,"km_next_30":0.2321008071,"km_cumulative":0.2321008071,"matched_at_risk":4933,"matched_events":1121},{"start_day":30,"end_day":60,"at_risk":4395,"events":864,"censored":116,"km_next_30":0.199057848,"km_cumulative":0.3849571679,"matched_at_risk":3812,"matched_events":735},{"start_day":60,"end_day":90,"at_risk":3415,"events":497,"censored":121,"km_next_30":0.1485503002,"km_cumulative":0.4763219652,"matched_at_risk":3077,"matched_events":440},{"start_day":90,"end_day":120,"at_risk":2797,"events":361,"censored":40,"km_next_30":0.1298406008,"km_cumulative":0.5443166359,"matched_at_risk":2637,"matched_events":336},{"start_day":120,"end_day":150,"at_risk":2396,"events":269,"censored":35,"km_next_30":0.1130509642,"km_cumulative":0.5958320796,"matched_at_risk":2301,"matched_events":260},{"start_day":150,"end_day":180,"at_risk":2092,"events":189,"censored":31,"km_next_30":0.0908229322,"km_cumulative":0.6325397952,"matched_at_risk":2041,"matched_events":185}];
+    const el = (id) => document.getElementById(id);
+    const fmt = (n) => n.toLocaleString("en-US");
+    const percent = (p) => (100 * p).toFixed(2) + "%";
+    function view() {
+      const timing = location.hash === "#timing";
+      if (location.hash && !timing && location.hash !== "#cohorts") return;
+      el("overview").hidden = timing;
+      el("timing").hidden = !timing;
+      if (timing && !el("riskTable").childElementCount) select(3);
+      el("overviewBtn").setAttribute("aria-pressed", String(!timing));
+      el("timingBtn").setAttribute("aria-pressed", String(timing));
+      if (location.hash) el("switcher").scrollIntoView();
+    }
+    el("overviewBtn").onclick = () => {
+      location.hash = "cohorts";
+    };
+    el("timingBtn").onclick = () => {
+      location.hash = "timing";
+    };
+    window.addEventListener("hashchange", view);
+    function select(index) {
+      const r = curve[index];
+      const label = `Day ${r.start_day} → ${r.end_day}`;
+      for (const b of el("landmarks").children)
+        b.setAttribute("aria-pressed", String(+b.value === index));
+      const cards = [
+        ["Next 30 days", percent(r.km_next_30), label],
+        ["Still observed", fmt(r.at_risk), "No prior repeat at start"],
+        ["Observed first repeats", fmt(r.events), `${fmt(r.censored)} censored in this interval`],
+        ["Cumulative estimate", percent(r.km_cumulative), `By day ${r.end_day} since entry`],
+      ];
+      el("timingMetrics").innerHTML = cards
+        .map(
+          ([name, value, note]) =>
+            `<div><small>${name}</small><b>${value}</b><small>${note}</small></div>`,
+        )
+        .join("");
+      el("fixedCheck").innerHTML =
+        `<b style="display:block;font-size:36px;color:var(--green)">${percent(r.matched_events / r.matched_at_risk)}</b>
+      <p>${fmt(r.matched_events)} of ${fmt(r.matched_at_risk)} buyers returned in this interval.</p>`;
+      el("conditionalBars").innerHTML = curve
+        .map(
+          (x, i) =>
+            `<div class="bucket"><div class="row"><span>Day ${x.start_day} → ${x.end_day}${i === index ? " · selected" : ""}</span>
+      <b>${percent(x.km_next_30)}</b></div><div class="bar ${i === index ? "active" : ""}"><div style="width:${(100 * x.km_next_30) / 0.3}%"></div></div></div>`,
+        )
+        .join("");
+      el("riskTable").innerHTML = curve
+        .map(
+          (x, i) =>
+            `<tr><th scope="row">(${x.start_day}, ${x.end_day}]</th><td>${fmt(x.at_risk)}</td><td>${fmt(x.events)}</td><td>${fmt(x.censored)}</td>
+      <td class="${i === index ? "sel" : ""}">${percent(x.km_next_30)}</td><td>${percent(x.km_cumulative)}</td></tr>`,
+        )
+        .join("");
+    }
+    curve.forEach((r, i) => {
+      const b = document.createElement("button");
+      b.textContent = `Day ${r.start_day}`;
+      b.value = i;
+      b.onclick = () => {
+        if (b.getAttribute("aria-pressed") !== "true") select(i);
+      };
+      el("landmarks").append(b);
+    });
+    el("exportTiming").onclick = () => {
+      const csv = [Object.keys(curve[0]), ...curve.map((r) => Object.values(r))]
+        .map((r) => r.join(","))
+        .join("\r\n");
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv" }));
+      a.download = "survival.csv";
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    };
+    view();
+  })();
+</script>
+
+      <section class="brief" id="decision">
+    <div class="tag">Decision memo · Customer relationship management</div>
+    <h2>Should a reminder campaign use the first basket to pick customers?</h2>
+    <p><strong>Not on this evidence.</strong> The model expected 34.29% of buyers to come back. Only 96 of 419 (22.91%) did. Predicting a return is also different from predicting whether a reminder would change it.</p>
+    <div class="panels"><article><h3>Can the model beat a simple rate?</h3>
+    <p>For buyers still waiting on day 90, predict a second purchase by day 180. Compare the training return rate with a logistic regression using only the number of distinct stock codes at the first purchase timestamp, transformed with log(1 + count).</p>
+    <div class="scroll" tabindex="0" role="region" aria-label="Later entry cohorts · December 2010 – May 2011"><table><caption>Later entry cohorts · December 2010 – May 2011</caption><thead><tr><th scope="col">Method</th><th scope="col">Mean forecast</th><th scope="col">Brier ↓</th><th scope="col">ROC AUC ↑</th><th scope="col">Avg. precision ↑</th></tr></thead><tbody><tr><th scope="row">Historical rate</th><td>34.84%</td><td>0.1909</td><td>0.500</td><td>0.229</td></tr><tr><th scope="row">Logistic regression</th><td>34.29%</td><td>0.1886</td><td>0.565</td><td>0.271</td></tr></tbody></table></div>
+    <p>Lower Brier means smaller squared probability errors. The model minus baseline difference was -0.00226. The middle 95% of 10,000 resamples of six test months ranged from -0.00728 to +0.00144. With so few months the result is fragile.</p>
+    </article><article><h3>What to do instead</h3>
+    <p>Refresh the baseline on recent orders. Randomize eligible, consenting buyers at day 90 to a reminder or business as usual. Compare the share buying by day 180 across assigned groups.</p>
+    <p>Track complaints, unsubscribes and returns alongside repeat orders. This historical file contains neither consent nor treatment assignments.</p>
+    <a href="https://github.com/Unpapamericano/retail-retention-lab/blob/main/DECISION.md">Read the experiment design</a></article></div>
+    <details><summary>Inspect all six test months and the time split</summary>
+    <p>Fit once on 1,283 January–August 2010 entrants. Exclude the opening month and leave a three-month entry gap. All training outcomes were available before the earliest test decision. A negative Brier difference favors the model. ROC AUC assesses ranking; average precision summarizes precision over recall increments.</p>
+    <div class="scroll" tabindex="0" role="region" aria-label="Day-90 forecast audit"><table><caption>Day-90 forecast audit</caption><thead><tr><th scope="col">Entry month</th><th scope="col">Buyers</th><th scope="col">Returned</th><th scope="col">Observed</th><th scope="col">Forecast</th><th scope="col">Brier Δ</th></tr></thead><tbody><tr><th scope="row">2010-12</th><td>64</td><td>13</td><td>20.31%</td><td>35.67%</td><td>-0.0057</td></tr><tr><th scope="row">2011-01</th><td>42</td><td>7</td><td>16.67%</td><td>34.03%</td><td>+0.0031</td></tr><tr><th scope="row">2011-02</th><td>84</td><td>20</td><td>23.81%</td><td>33.61%</td><td>-0.0012</td></tr><tr><th scope="row">2011-03</th><td>103</td><td>22</td><td>21.36%</td><td>34.46%</td><td>+0.0027</td></tr><tr><th scope="row">2011-04</th><td>64</td><td>16</td><td>25.00%</td><td>34.43%</td><td>-0.0009</td></tr><tr><th scope="row">2011-05</th><td>62</td><td>18</td><td>29.03%</td><td>33.51%</td><td>-0.0133</td></tr></tbody></table></div><a href="backtest.json" download>Download the model evaluation (JSON)</a></details></section>
+    <section class="brief" id="evidence"><div class="tag">Reproducible customer analytics</div>
+    <h2>What counts as a repeat purchase?</h2>
+    <p>At a UK online retailer, 2,462 of 5,249 identified buyers (46.90%) placed a distinct qualifying invoice within 90 days of their first recorded purchase. Removing the opening month lowers the figure to 43.69%. The first recorded order is not necessarily the first ever.</p>
+    <div class="panels"><article><h3>From transaction lines to buyers</h3>
+    <p>Python checks the UCI workbook and DuckDB groups positive-price, positive-quantity purchases by buyer and invoice across the overlapping sheets. Exclude cancellations and anonymous lines. A new invoice must occur strictly later, no more than 90 days after entry.</p>
+    <p>The historical file covers December 2009 to December 2011. The main rate uses 21 complete entry months. For a fair 180-day comparison, the same 18 months are used at every horizon. Time to repeat uses Kaplan–Meier to account for observation ending before a repeat. Seasonal changes may bias that estimate.</p>
+    <a href="https://unpapamericano.github.io/engineering-portfolio/retail/">Explore the original 90-day case study</a></article>
+    <article><h3>Source checks</h3><dl><dt>1,067,371</dt><dd>Original UCI lines</dd><dt>243,007</dt><dd>Missing a customer ID</dd><dt>805,549</dt><dd>Eligible lines</dd><dt>14</dt><dd>Data integrity checks passed</dd></dl>
+    <a download href="quality.json">Download quality checks (JSON)</a></article></div>
+    <details id="customer-mix"><summary>Buyer segments, order value and sensitivity</summary>
+    <p>Across 5,878 identified buyers, gross positive invoice value averaged £471.52 per invoice. The highest-spending 1% (rounded up) contributed 31.89% of gross value. Investigate concentration before using averages to set a campaign budget. Gross is neither net sales nor predicted lifetime value.</p>
+    <div class="scroll" tabindex="0" role="region" aria-label="Historical buyer segments at the last observation"><table><caption>Historical buyer segments at the last observation</caption><thead><tr><th scope="col">Last invoice</th><th scope="col">Frequency</th><th scope="col">Gross spend</th><th scope="col">Buyers</th><th scope="col">Gross GBP</th></tr></thead><tbody><tr><th scope="row">Over 90 days</th><td>Multiple invoices</td><td>At/above median</td><td>887</td><td>2,559,360.88</td></tr><tr><th scope="row">Over 90 days</th><td>Multiple invoices</td><td>Below median</td><td>844</td><td>422,937.99</td></tr><tr><th scope="row">Over 90 days</th><td>One invoice</td><td>At/above median</td><td>69</td><td>128,076.11</td></tr><tr><th scope="row">Over 90 days</th><td>One invoice</td><td>Below median</td><td>1,189</td><td>295,528.77</td></tr><tr><th scope="row">Within 90 days</th><td>Multiple invoices</td><td>At/above median</td><td>1,957</td><td>13,578,660.58</td></tr><tr><th scope="row">Within 90 days</th><td>Multiple invoices</td><td>Below median</td><td>567</td><td>307,796.38</td></tr><tr><th scope="row">Within 90 days</th><td>One invoice</td><td>At/above median</td><td>26</td><td>41,041.18</td></tr><tr><th scope="row">Within 90 days</th><td>One invoice</td><td>Below median</td><td>339</td><td>98,149.29</td></tr></tbody></table></div><p>Recency is days since last purchase at the file watermark. Spend is relative to the median identified buyer. These historical labels are not predictions.</p>
+    <div class="scroll" tabindex="0" role="region" aria-label="Observed 90-day sensitivity, complete entry months only"><table><caption>Observed 90-day sensitivity, complete entry months only</caption><thead><tr><th scope="col">Population</th><th scope="col">Buyers</th><th scope="col">Repeaters</th><th scope="col">Repeat rate</th></tr></thead><tbody><tr><th scope="row">Reference</th><td>5249</td><td>2462</td><td>46.90%</td></tr><tr><th scope="row">Without entry bulk</th><td>4810</td><td>2233</td><td>46.42%</td></tr><tr><th scope="row">Without opening month</th><td>4294</td><td>1876</td><td>43.69%</td></tr><tr><th scope="row">Without recorded credit</th><td>2867</td><td>924</td><td>32.23%</td></tr></tbody></table></div><p>Entry bulk means at least 100 units on one first-timestamp line, not a confirmed wholesaler. The credit scenario excludes buyers with any C-prefixed invoice over the whole file: a retrospective mix comparison, not a prospective rule or a refund adjustment.</p>
+    <a download href="behavior.json">Download segments, sensitivity and monthly quality indicators (JSON)</a></details>
+    <details id="reference"><summary>Reference table · 21 monthly cohorts</summary><div class="scroll" tabindex="0" role="region" aria-label="Complete 90-day cohorts"><table><caption>Complete 90-day cohorts</caption><thead><tr><th scope="col">Entry month</th><th scope="col">Buyers</th><th scope="col">Returned</th><th scope="col">Repeat rate</th></tr></thead><tbody><tr><th scope="row">2009-12</th><td>955</td><td>586</td><td>61.36%</td></tr><tr><th scope="row">2010-01</th><td>383</td><td>200</td><td>52.22%</td></tr><tr><th scope="row">2010-02</th><td>374</td><td>197</td><td>52.67%</td></tr><tr><th scope="row">2010-03</th><td>443</td><td>195</td><td>44.02%</td></tr><tr><th scope="row">2010-04</th><td>294</td><td>120</td><td>40.82%</td></tr><tr><th scope="row">2010-05</th><td>254</td><td>94</td><td>37.01%</td></tr><tr><th scope="row">2010-06</th><td>270</td><td>107</td><td>39.63%</td></tr><tr><th scope="row">2010-07</th><td>186</td><td>83</td><td>44.62%</td></tr><tr><th scope="row">2010-08</th><td>162</td><td>87</td><td>53.70%</td></tr><tr><th scope="row">2010-09</th><td>243</td><td>112</td><td>46.09%</td></tr><tr><th scope="row">2010-10</th><td>377</td><td>153</td><td>40.58%</td></tr><tr><th scope="row">2010-11</th><td>325</td><td>114</td><td>35.08%</td></tr><tr><th scope="row">2010-12</th><td>76</td><td>12</td><td>15.79%</td></tr><tr><th scope="row">2011-01</th><td>71</td><td>29</td><td>40.85%</td></tr><tr><th scope="row">2011-02</th><td>124</td><td>40</td><td>32.26%</td></tr><tr><th scope="row">2011-03</th><td>179</td><td>76</td><td>42.46%</td></tr><tr><th scope="row">2011-04</th><td>106</td><td>42</td><td>39.62%</td></tr><tr><th scope="row">2011-05</th><td>111</td><td>49</td><td>44.14%</td></tr><tr><th scope="row">2011-06</th><td>108</td><td>54</td><td>50.00%</td></tr><tr><th scope="row">2011-07</th><td>102</td><td>58</td><td>56.86%</td></tr><tr><th scope="row">2011-08</th><td>106</td><td>54</td><td>50.94%</td></tr></tbody></table></div></details>
+    <p><a download href="windows.csv">Monthly repeat counts (CSV)</a> · <a download href="survival.csv">Time to repeat (CSV)</a> · <a download href="source.json">Source hashes (JSON)</a></p>
+    <p>To reproduce, clone the <a href="https://github.com/Unpapamericano/retail-retention-lab">Python and SQL project</a>, run <code>setup.ps1</code> with uv and Python 3.12.14, then <code>analyze.py</code> in the project environment. Read the <a href="https://github.com/Unpapamericano/retail-retention-lab/blob/main/retention.sql">cohort query</a> or see <a href="https://unpapamericano.github.io/engineering-portfolio/global-explorer.html">Doncho’s economic data explorer</a>.</p>
+    </section>
+      <footer>
+        Source: Daqing Chen, <a href="https://doi.org/10.24432/C5CG6D">UCI Online Retail II</a> ·
+        <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> · Filtered, consolidated
+        and aggregated locally. No customer IDs.
+      </footer>
+    </main>
+    <script>
+      "use strict";
+      const rows = [{"month":"2009-12-01","buyers":955,"30":318,"60":497,"90":586,"180":748},{"month":"2010-01-01","buyers":383,"30":76,"60":157,"90":200,"180":283},{"month":"2010-02-01","buyers":374,"30":84,"60":143,"90":197,"180":259},{"month":"2010-03-01","buyers":443,"30":78,"60":153,"90":195,"180":267},{"month":"2010-04-01","buyers":294,"30":51,"60":93,"90":120,"180":183},{"month":"2010-05-01","buyers":254,"30":45,"60":69,"90":94,"180":150},{"month":"2010-06-01","buyers":270,"30":55,"60":84,"90":107,"180":171},{"month":"2010-07-01","buyers":186,"30":39,"60":63,"90":83,"180":121},{"month":"2010-08-01","buyers":162,"30":35,"60":63,"90":87,"180":96},{"month":"2010-09-01","buyers":243,"30":55,"60":95,"90":112,"180":129},{"month":"2010-10-01","buyers":377,"30":83,"60":140,"90":153,"180":184},{"month":"2010-11-01","buyers":325,"30":89,"60":104,"90":114,"180":142},{"month":"2010-12-01","buyers":76,"30":5,"60":11,"90":12,"180":25},{"month":"2011-01-01","buyers":71,"30":17,"60":20,"90":29,"180":36},{"month":"2011-02-01","buyers":124,"30":22,"60":34,"90":40,"180":60},{"month":"2011-03-01","buyers":179,"30":33,"60":53,"90":76,"180":98},{"month":"2011-04-01","buyers":106,"30":16,"60":37,"90":42,"180":58},{"month":"2011-05-01","buyers":111,"30":20,"60":40,"90":49,"180":67},{"month":"2011-06-01","buyers":108,"30":29,"60":41,"90":54},{"month":"2011-07-01","buyers":102,"30":30,"60":47,"90":58},{"month":"2011-08-01","buyers":106,"30":19,"60":38,"90":54},{"month":"2011-09-01","buyers":189,"30":42,"60":87},{"month":"2011-10-01","buyers":221,"30":63}];
+      const $ = (id) => document.getElementById(id),
+        windows = [30, 60, 90, 180];
+      let day = 90,
+        selection = [];
+      const count = (n) => n.toLocaleString("en-US"),
+        pct = (p) => (100 * p).toFixed(2) + "%";
+      // The export contains validated ISO entry months; format each label once.
+      const monthNames = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sept", "Oct", "Nov", "Dec"];
+      const labels = new Map(rows.map(({ month }) => [month,
+        `${monthNames[Number(month.slice(5, 7)) - 1]} ${month.slice(0, 4)}`]));
+      const date = (r) => labels.get(r.month);
+      const sum = (data, key) => data.reduce((s, r) => s + r[key], 0);
+      function interval(k, n) {
+        const z = 1.959964,
+          p = k / n,
+          a = 1 + (z * z) / n,
+          b = (p + (z * z) / (2 * n)) / a,
+          c = (z * Math.sqrt((p * (1 - p)) / n + (z * z) / (4 * n * n))) / a;
+        return [b - c, b + c];
+      }
+      function chart(data, rate) {
+        const x = (i) => (data.length === 1 ? 360 : 58 + (627 * i) / (data.length - 1)),
+          y = (p) => 202 - 182 * p;
+        let svg = "";
+        for (const t of [0, 0.25, 0.5, 0.75, 1])
+          svg += `<path stroke="#dce6e2" d="M44 ${y(t)}H706"/><text x="38" y="${y(t) + 4}" text-anchor="end">${100 * t}%</text>`;
+        svg += `<path d="M44 ${y(rate)}H706" stroke="#a44616" stroke-dasharray="5 4" stroke-width="2"/>`;
+        const points = data.map((r, i) => `${x(i)},${y(r[day] / r.buyers)}`).join(" ");
+        svg += `<polyline points="${points}" stroke="#00675e" stroke-width="2.3" fill="none"/>`;
+        data.forEach((r, i) => {
+          const p = r[day] / r.buyers,
+            [lo, hi] = interval(r[day], r.buyers);
+          svg += `<g><title>${date(r)}: ${r[day]}/${r.buyers} · ${pct(p)} (${pct(lo)}–${pct(hi)})</title><path d="M${x(i)} ${y(lo)}V${y(hi)}" stroke="#488d82" stroke-width="2"/><circle cx="${x(i)}" cy="${y(p)}" r="4.7" stroke="white" stroke-width="1.3" fill="#00675e"/></g>`;
+          if (i === data.length - 1 || (i % 4 === 0 && i < data.length - 2))
+            svg += `<text x="${x(i)}" y="226" text-anchor="middle">${date(r).replace(" 20", " ’")}</text>`;
+        });
+        $("plot").innerHTML = svg;
+      }
+      function render() {
+        const base = rows.filter((r, i) => i || !$("exclude").checked),
+          fixed = base.filter((r) => 180 in r);
+        selection = ($("sample").value === "matched" ? fixed : base.filter((r) => day in r)).filter(
+          (r) => r.month >= $("fromMonth").value && r.month <= $("toMonth").value,
+        );
+        for (const b of $("days").children) b.setAttribute("aria-pressed", String(+b.value === day));
+        $("results").hidden = !selection.length;
+        $("empty").hidden = !!selection.length;
+        $("download").disabled = !selection.length;
+        if (!selection.length) return;
+        const n = sum(selection, "buyers"),
+          k = sum(selection, day),
+          p = k / n,
+          m = sum(fixed, "buyers");
+        const [lo, hi] = interval(k, n);
+        $("summary").innerHTML = [
+          [day + "-day repeat rate", pct(p), "95% interval: " + pct(lo) + " – " + pct(hi)],
+          ["Eligible buyers", count(n), "One count per customer"],
+          ["Returning buyers", count(k), count(n - k) + " did not repeat in time"],
+          ["Complete cohorts", selection.length, date(selection[0]) + " – " + date(selection.at(-1))],
+        ]
+          .map(
+            ([label, v, hint]) => `<div><small>${label}</small><b>${v}</b><small>${hint}</small></div>`,
+          )
+          .join("");
+        chart(selection, p);
+        $("matched").textContent = `Fixed sample · ${count(m)} buyers across ${fixed.length} cohorts`;
+        $("bars").innerHTML = windows
+          .map((d) => {
+            const rate = sum(fixed, d) / m;
+            return `<div class="bucket"><div class="row"><span>By day ${d}</span><b>${pct(rate)}</b></div><div class="bar ${d === day ? "active" : ""}"><div style="width:${100 * rate}%"></div></div></div>`;
+          })
+          .join("");
+        $("takeaway").textContent =
+          `${count(sum(fixed, 180) - sum(fixed, 90))} more buyers made their first repeat purchase between days 91 and 180. No campaign effect is implied.`;
+        $("grid").innerHTML = selection
+          .map(
+            (r) =>
+              `<tr><th scope="row">${date(r)}</th><td>${count(r.buyers)}</td><td>${count(r[day])}</td>` +
+              windows
+                .map((d) => {
+                  if (!(d in r)) return "<td>—</td>";
+                  const p = r[d] / r.buyers;
+                  return `<td class="${d === day ? "sel" : ""}" style="background:hsl(169 46% ${95 - 39 * p}%);color:#082f30">${pct(p)}</td>`;
+                })
+                .join("") +
+              "</tr>",
+          )
+          .join("");
+      }
+      for (const d of windows) {
+        const b = document.createElement("button");
+        b.value = d;
+        b.textContent = d + " days";
+        b.onclick = () => {
+          if (day === d) return;
+          day = d;
+          render();
+        };
+        $("days").append(b);
+      }
+      for (const key of ["fromMonth", "toMonth"]) {
+        for (const row of rows) $(key).add(new Option(date(row), row.month));
+        $(key).onchange = render;
+      }
+      $("toMonth").value = rows.at(-1).month;
+      $("reset").onclick = () => {
+        day = 90;
+        $("fromMonth").selectedIndex = 0;
+        $("toMonth").value = rows.at(-1).month;
+        $("sample").selectedIndex = 0;
+        $("exclude").checked = false;
+        render();
+      };
+      $("exclude").onchange = $("sample").onchange = render;
+      $("download").onclick = () => {
+        const csv = [
+          "cohort,days,buyers,repeaters,repeat_pct",
+          ...selection.map((r) =>
+            [r.month, day, r.buyers, r[day], ((100 * r[day]) / r.buyers).toFixed(2)].join(","),
+          ),
+        ].join("\r\n");
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv" }));
+        a.download = `repeat-${day}d.csv`;
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+      };
+      render();
+    </script>
+  </body>
+</html>
