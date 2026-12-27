@@ -1,10 +1,10 @@
--- Input: lines(sheet, customer_id, invoice, purchased_at, quantity, price).
+-- Input: lines(sheet, customer_id, invoice, purchased_at, quantity, price, stock_code).
 -- Inclusive data watermark, independent of the purchase filter.
 create or replace temp view bounds as
 select max(purchased_at) as observed_through from lines;
 
 create or replace temp view eligible_lines as
-select sheet, trim(customer_id) as customer_id, upper(trim(invoice)) as invoice, purchased_at
+select sheet, trim(customer_id) as customer_id, upper(trim(invoice)) as invoice, purchased_at, stock_code
 from lines
 where nullif(trim(customer_id), '') is not null
   and nullif(trim(invoice), '') is not null

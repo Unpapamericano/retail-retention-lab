@@ -1,0 +1,159 @@
+<section id="timing" hidden>
+  <div class="intro row">
+    <div>
+      <div class="tag">Time to first repeat &nbsp; / &nbsp; Online Retail II</div>
+      <h2>When do buyers come back?</h2>
+      <p>Among buyers still waiting for a second purchase, how many return in the next 30 days?</p>
+    </div>
+    <button id="exportTiming">↓ Export intervals</button>
+  </div>
+  <div class="row controls">
+    <strong>Days since first purchase</strong>
+    <div
+      role="group"
+      aria-label="Days elapsed"
+      id="landmarks"
+      style="display: flex; flex-wrap: wrap; gap: 4px"
+    ></div>
+  </div>
+  <section id="timingMetrics" class="summary" aria-label="Timing results" aria-live="polite"></section>
+  <div class="panels">
+    <article>
+      <h2>Chance of a first repeat in the next 30 days</h2>
+      <p>Each row starts with a different set of buyers who have not yet returned.</p>
+      <div id="conditionalBars"></div>
+      <p class="legend">Kaplan–Meier estimates · common scale from 0% to 30%</p>
+    </article>
+    <article>
+      <h2>Check against observed counts</h2>
+      <p style="margin: 8px 0">
+        Only the 18 entry months with 180 days of follow-up. No censoring adjustment.
+      </p>
+      <div id="fixedCheck" aria-live="polite"></div>
+      <div class="note">
+        A lower rate later does not prove that waiting reduces demand. Earlier repeat buyers have
+        already left the group.
+      </div>
+      <p style="margin-top: 16px">
+        This view uses all identified buyers for the estimate, regardless of the cohort filters on the
+        other page.
+      </p>
+    </article>
+  </div>
+  <article>
+    <h2>Risk set audit</h2>
+    <p>
+      Start is exclusive; end is inclusive. Buyers leave after their first repeat or when observation
+      ends.
+    </p>
+    <div class="scroll" tabindex="0" aria-label="First repeat risk table">
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">Elapsed days</th>
+            <th scope="col">At start</th>
+            <th scope="col">First repeats</th>
+            <th scope="col">Censored</th>
+            <th scope="col">Next 30 days</th>
+            <th scope="col">By interval end</th>
+          </tr>
+        </thead>
+        <tbody id="riskTable"></tbody>
+      </table>
+    </div>
+  </article>
+  <details>
+    <summary>How to interpret these estimates</summary>
+    <p>
+      All buyers contribute until their next observed qualifying invoice or the last timestamp in the
+      dataset. At each event time, multiply the probability of still waiting by one minus the share
+      returning among those still observed. Tied events count before buyers leave observation. The
+      conditional rate is one minus the ratio of survival at the end and start of the interval.
+    </p>
+    <p>
+      The estimate assumes non-informative censoring. Seasonal purchase patterns and changes in customer
+      mix may violate this assumption. The matched check uses a different population and is not a causal
+      control. A buyer who has not returned is not necessarily lost.
+    </p>
+  </details>
+</section>
+<script>
+  (() => {
+    const curve = "__CURVE__";
+    const el = (id) => document.getElementById(id);
+    const fmt = (n) => n.toLocaleString("en-US");
+    const percent = (p) => (100 * p).toFixed(2) + "%";
+    function view() {
+      const timing = location.hash === "#timing";
+      if (location.hash && !timing && location.hash !== "#cohorts") return;
+      el("overview").hidden = timing;
+      el("timing").hidden = !timing;
+      if (timing && !el("riskTable").childElementCount) select(3);
+      el("overviewBtn").setAttribute("aria-pressed", String(!timing));
+      el("timingBtn").setAttribute("aria-pressed", String(timing));
+      if (location.hash) el("switcher").scrollIntoView();
+    }
+    el("overviewBtn").onclick = () => {
+      location.hash = "cohorts";
+    };
+    el("timingBtn").onclick = () => {
+      location.hash = "timing";
+    };
+    window.addEventListener("hashchange", view);
+    function select(index) {
+      const r = curve[index];
+      const label = `Day ${r.start_day} → ${r.end_day}`;
+      for (const b of el("landmarks").children)
+        b.setAttribute("aria-pressed", String(+b.value === index));
+      const cards = [
+        ["Next 30 days", percent(r.km_next_30), label],
+        ["Still observed", fmt(r.at_risk), "No prior repeat at start"],
+        ["Observed first repeats", fmt(r.events), `${fmt(r.censored)} censored in this interval`],
+        ["Cumulative estimate", percent(r.km_cumulative), `By day ${r.end_day} since entry`],
+      ];
+      el("timingMetrics").innerHTML = cards
+        .map(
+          ([name, value, note]) =>
+            `<div><small>${name}</small><b>${value}</b><small>${note}</small></div>`,
+        )
+        .join("");
+      el("fixedCheck").innerHTML =
+        `<b style="display:block;font-size:36px;color:var(--green)">${percent(r.matched_events / r.matched_at_risk)}</b>
+      <p>${fmt(r.matched_events)} of ${fmt(r.matched_at_risk)} buyers returned in this interval.</p>`;
+      el("conditionalBars").innerHTML = curve
+        .map(
+          (x, i) =>
+            `<div class="bucket"><div class="row"><span>Day ${x.start_day} → ${x.end_day}${i === index ? " · selected" : ""}</span>
+      <b>${percent(x.km_next_30)}</b></div><div class="bar ${i === index ? "active" : ""}"><div style="width:${(100 * x.km_next_30) / 0.3}%"></div></div></div>`,
+        )
+        .join("");
+      el("riskTable").innerHTML = curve
+        .map(
+          (x, i) =>
+            `<tr><th scope="row">(${x.start_day}, ${x.end_day}]</th><td>${fmt(x.at_risk)}</td><td>${fmt(x.events)}</td><td>${fmt(x.censored)}</td>
+      <td class="${i === index ? "sel" : ""}">${percent(x.km_next_30)}</td><td>${percent(x.km_cumulative)}</td></tr>`,
+        )
+        .join("");
+    }
+    curve.forEach((r, i) => {
+      const b = document.createElement("button");
+      b.textContent = `Day ${r.start_day}`;
+      b.value = i;
+      b.onclick = () => {
+        if (b.getAttribute("aria-pressed") !== "true") select(i);
+      };
+      el("landmarks").append(b);
+    });
+    el("exportTiming").onclick = () => {
+      const csv = [Object.keys(curve[0]), ...curve.map((r) => Object.values(r))]
+        .map((r) => r.join(","))
+        .join("\r\n");
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv" }));
+      a.download = "survival.csv";
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    };
+    view();
+  })();
+</script>

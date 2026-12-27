@@ -1,0 +1,7 @@
+# Decision brief: investigate before targeting
+
+**Keep day 90 as a review point, not a churn label.** Of 2,637 buyers without an early repeat in 18 comparable cohorts, 781 returned by day 180. A sale after a reminder would not establish incremental impact. The historical landmark model overpredicts returns in later cohorts. Do not rank customers for incentives on that evidence.
+
+**What to investigate next.** The top 59 of 5,878 identified buyers account for 31.89% of adjusted gross order value. In the static segmentation table, 887 buyers had multiple invoices, at/above-median spend and more than 90 days since last purchase. Examine account mix and service issues with authorized, current records; do not treat that group as lost or its past spending as recoverable value. Observed consecutive purchase timestamps are 24.95 days apart at the median across 30,910 intervals, weighted toward frequent buyers. That is not the expected waiting time for a new buyer; use the censoring-aware time-to-repeat view for that question.
+
+Opening December 2009 has the largest complete 90-day rate (586/955); December 2010 has the smallest (12/76). Existing buyers entering the observation period, different cohort sizes, holiday timing and changes in mix are competing explanations, not identified causes. Ask for pre-period history, account type, anonymous-to-account coverage measured with consent, linked refunds, net margin and randomized campaign assignments. Only then estimate incremental economics. There is deliberately no simulated savings figure.

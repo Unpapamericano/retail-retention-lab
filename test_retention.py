@@ -15,12 +15,12 @@ class Retention(unittest.TestCase):
         self.db = duckdb.connect(":memory:")
         self.addCleanup(self.db.close)
         self.db.execute("""create table lines(sheet varchar, customer_id varchar, invoice varchar,
-                         purchased_at timestamp, quantity integer, price double)""")
+                         purchased_at timestamp, quantity integer, price double, stock_code varchar)""")
 
     def line(self, invoice, days=0, customer="A", qty=1, price=1, sheet="S1", seconds=0):
         when = self.start + timedelta(days=days, seconds=seconds)
         self.db.execute(
-            "insert into lines values (?, ?, ?, ?, ?, ?)",
+            "insert into lines values (?, ?, ?, ?, ?, ?, 'SKU')",
             [sheet, customer, invoice, when, qty, price],
         )
 
@@ -39,6 +39,20 @@ class Retention(unittest.TestCase):
         self.assertEqual(
             self.db.execute("select days, buyers, repeaters from windows order by days").fetchall(),
             [(30, 4, 1), (60, 4, 2), (90, 4, 3), (180, 4, 4)],
+        )
+
+    def test_only_first_timestamp_supplies_stock_codes(self):
+        self.line("one")
+        self.line("one", sheet="S2")
+        self.line("two", 100)
+        self.line("one", customer="B")
+        self.line("two", 90, customer="B")
+        self.db.execute("update lines set stock_code='FUTURE' where invoice='two'")
+        self.evaluate(horizon=220)
+        self.db.execute((SQL.parent / "landmark.sql").read_text())
+        self.assertEqual(
+            self.db.execute("select customer_id,breadth,returned from landmarks").fetchall(),
+            [("A", 1, 1)],
         )
 
     def test_exact_day_90(self):

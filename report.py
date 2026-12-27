@@ -5,12 +5,14 @@ import json
 from datetime import date
 
 from acquire import ROOT
+from evidence import evidence, metadata
+from survival import load_curve
 
 DAYS = (30, 60, 90, 180)
 
 
-def load_rows():
-    with (ROOT / "windows.csv").open(newline="") as f:
+def load_rows(out=ROOT):
+    with (out / "windows.csv").open(newline="") as f:
         reader = csv.DictReader(f)
         if reader.fieldnames != ["cohort", "days", "buyers", "repeaters"]:
             raise ValueError("Unexpected public columns")
@@ -38,9 +40,9 @@ def validate(rows):
     return list(matrix.values())
 
 
-def build():
-    rows = load_rows()
-    with (ROOT / "retention.csv").open(newline="") as f:
+def build(out=ROOT):
+    rows = load_rows(out)
+    with (out / "retention.csv").open(newline="") as f:
         expected = [
             (r["cohort"], int(r["eligible_customers"]), int(r["repeat_customers"]))
             for r in csv.DictReader(f)
@@ -48,8 +50,17 @@ def build():
     if expected != [(r["month"], r["buyers"], r[90]) for r in rows if 90 in r]:
         raise ValueError("90-day KPI changed")
     template = (ROOT / "dashboard.template.html").read_text(encoding="utf8")
-    html = template.replace("/*DATA*/", json.dumps(rows, separators=(",", ":")))
-    (ROOT / "dashboard.html").write_text(html, encoding="utf8")
+    html = template.replace('"__DATA__"', json.dumps(rows, separators=(",", ":")))
+    html = html.replace("<!--METADATA-->", metadata()).replace(
+        "<!--EVIDENCE-->", evidence(out, rows)
+    )
+    html = html.replace("/*DESIGN*/", (ROOT / "lab.css").read_text(encoding="utf8"))
+    timing = (ROOT / "timing.template.html").read_text(encoding="utf8")
+    timing = timing.replace(
+        '"__CURVE__"', json.dumps(load_curve(rows, out), separators=(",", ":"), allow_nan=False)
+    )
+    html = html.replace("<!--TIMING-->", timing)
+    (out / "dashboard.html").write_text(html, encoding="utf8")
     for days in DAYS:
         for mode, threshold in [("available", days), ("matched", 180)]:
             subset = [r for r in rows if threshold in r]
