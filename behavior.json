@@ -1,0 +1,324 @@
+{
+  "totals": {
+    "buyers": 5878,
+    "invoices": 36969,
+    "gross_gbp": 17431551.18,
+    "unadjusted_gbp": 17743429.18,
+    "overlap_lines": 14504,
+    "aov_gbp": 471.52,
+    "invoices_per_buyer": 6.289,
+    "top_one_pct_share": 31.89,
+    "median_recency_days": 95.0
+  },
+  "intervals": {
+    "intervals": 30910,
+    "median_days": 24.95
+  },
+  "segments": [
+    {
+      "r": "Over 90 days",
+      "f": "Multiple invoices",
+      "m": "At/above median",
+      "buyers": 887,
+      "gross_gbp": 2559360.88
+    },
+    {
+      "r": "Over 90 days",
+      "f": "Multiple invoices",
+      "m": "Below median",
+      "buyers": 844,
+      "gross_gbp": 422937.99
+    },
+    {
+      "r": "Over 90 days",
+      "f": "One invoice",
+      "m": "At/above median",
+      "buyers": 69,
+      "gross_gbp": 128076.11
+    },
+    {
+      "r": "Over 90 days",
+      "f": "One invoice",
+      "m": "Below median",
+      "buyers": 1189,
+      "gross_gbp": 295528.77
+    },
+    {
+      "r": "Within 90 days",
+      "f": "Multiple invoices",
+      "m": "At/above median",
+      "buyers": 1957,
+      "gross_gbp": 13578660.58
+    },
+    {
+      "r": "Within 90 days",
+      "f": "Multiple invoices",
+      "m": "Below median",
+      "buyers": 567,
+      "gross_gbp": 307796.38
+    },
+    {
+      "r": "Within 90 days",
+      "f": "One invoice",
+      "m": "At/above median",
+      "buyers": 26,
+      "gross_gbp": 41041.18
+    },
+    {
+      "r": "Within 90 days",
+      "f": "One invoice",
+      "m": "Below median",
+      "buyers": 339,
+      "gross_gbp": 98149.29
+    }
+  ],
+  "sensitivity": [
+    {
+      "label": "Reference",
+      "buyers": 5249,
+      "repeaters": 2462
+    },
+    {
+      "label": "Without entry bulk",
+      "buyers": 4810,
+      "repeaters": 2233
+    },
+    {
+      "label": "Without opening month",
+      "buyers": 4294,
+      "repeaters": 1876
+    },
+    {
+      "label": "Without recorded credit",
+      "buyers": 2867,
+      "repeaters": 924
+    }
+  ],
+  "monthly": [
+    {
+      "month": "2009-12",
+      "lines": 45228,
+      "anonymous": 13468,
+      "credit": 1015,
+      "nonpositive_or_missing_qty": 1105,
+      "overlap_lines": 0,
+      "largest_invoice_gbp": 14475.0
+    },
+    {
+      "month": "2010-01",
+      "lines": 31555,
+      "anonymous": 9116,
+      "credit": 686,
+      "nonpositive_or_missing_qty": 814,
+      "overlap_lines": 0,
+      "largest_invoice_gbp": 44051.6
+    },
+    {
+      "month": "2010-02",
+      "lines": 29388,
+      "anonymous": 5482,
+      "credit": 576,
+      "nonpositive_or_missing_qty": 1023,
+      "overlap_lines": 0,
+      "largest_invoice_gbp": 16973.1
+    },
+    {
+      "month": "2010-03",
+      "lines": 41511,
+      "anonymous": 8397,
+      "credit": 844,
+      "nonpositive_or_missing_qty": 1034,
+      "overlap_lines": 0,
+      "largest_invoice_gbp": 10953.5
+    },
+    {
+      "month": "2010-04",
+      "lines": 34057,
+      "anonymous": 6224,
+      "credit": 626,
+      "nonpositive_or_missing_qty": 701,
+      "overlap_lines": 0,
+      "largest_invoice_gbp": 9325.28
+    },
+    {
+      "month": "2010-05",
+      "lines": 35323,
+      "anonymous": 5719,
+      "credit": 983,
+      "nonpositive_or_missing_qty": 1352,
+      "overlap_lines": 0,
+      "largest_invoice_gbp": 12569.48
+    },
+    {
+      "month": "2010-06",
+      "lines": 39983,
+      "anonymous": 8033,
+      "credit": 793,
+      "nonpositive_or_missing_qty": 933,
+      "overlap_lines": 0,
+      "largest_invoice_gbp": 13330.38
+    },
+    {
+      "month": "2010-07",
+      "lines": 33383,
+      "anonymous": 5637,
+      "credit": 734,
+      "nonpositive_or_missing_qty": 822,
+      "overlap_lines": 0,
+      "largest_invoice_gbp": 22863.36
+    },
+    {
+      "month": "2010-08",
+      "lines": 33306,
+      "anonymous": 6364,
+      "credit": 573,
+      "nonpositive_or_missing_qty": 666,
+      "overlap_lines": 0,
+      "largest_invoice_gbp": 21984.0
+    },
+    {
+      "month": "2010-09",
+      "lines": 42091,
+      "anonymous": 6705,
+      "credit": 812,
+      "nonpositive_or_missing_qty": 905,
+      "overlap_lines": 0,
+      "largest_invoice_gbp": 33167.8
+    },
+    {
+      "month": "2010-10",
+      "lines": 59098,
+      "anonymous": 8537,
+      "credit": 1041,
+      "nonpositive_or_missing_qty": 1159,
+      "overlap_lines": 0,
+      "largest_invoice_gbp": 26007.08
+    },
+    {
+      "month": "2010-11",
+      "lines": 78015,
+      "anonymous": 16525,
+      "credit": 1194,
+      "nonpositive_or_missing_qty": 1419,
+      "overlap_lines": 0,
+      "largest_invoice_gbp": 18122.17
+    },
+    {
+      "month": "2010-12",
+      "lines": 65004,
+      "anonymous": 23351,
+      "credit": 1057,
+      "nonpositive_or_missing_qty": 1191,
+      "overlap_lines": 14504,
+      "largest_invoice_gbp": 15885.49
+    },
+    {
+      "month": "2011-01",
+      "lines": 35147,
+      "anonymous": 13235,
+      "credit": 701,
+      "nonpositive_or_missing_qty": 797,
+      "overlap_lines": 0,
+      "largest_invoice_gbp": 77183.6
+    },
+    {
+      "month": "2011-02",
+      "lines": 27707,
+      "anonymous": 7344,
+      "credit": 475,
+      "nonpositive_or_missing_qty": 523,
+      "overlap_lines": 0,
+      "largest_invoice_gbp": 14022.92
+    },
+    {
+      "month": "2011-03",
+      "lines": 36748,
+      "anonymous": 8926,
+      "credit": 699,
+      "nonpositive_or_missing_qty": 833,
+      "overlap_lines": 0,
+      "largest_invoice_gbp": 16726.84
+    },
+    {
+      "month": "2011-04",
+      "lines": 29916,
+      "anonymous": 6718,
+      "credit": 559,
+      "nonpositive_or_missing_qty": 745,
+      "overlap_lines": 0,
+      "largest_invoice_gbp": 21535.9
+    },
+    {
+      "month": "2011-05",
+      "lines": 37030,
+      "anonymous": 8122,
+      "credit": 621,
+      "nonpositive_or_missing_qty": 738,
+      "overlap_lines": 0,
+      "largest_invoice_gbp": 14415.74
+    },
+    {
+      "month": "2011-06",
+      "lines": 36874,
+      "anonymous": 9038,
+      "credit": 711,
+      "nonpositive_or_missing_qty": 818,
+      "overlap_lines": 0,
+      "largest_invoice_gbp": 38970.0
+    },
+    {
+      "month": "2011-07",
+      "lines": 39518,
+      "anonymous": 12016,
+      "credit": 685,
+      "nonpositive_or_missing_qty": 802,
+      "overlap_lines": 0,
+      "largest_invoice_gbp": 13464.26
+    },
+    {
+      "month": "2011-08",
+      "lines": 35284,
+      "anonymous": 7622,
+      "credit": 668,
+      "nonpositive_or_missing_qty": 718,
+      "overlap_lines": 0,
+      "largest_invoice_gbp": 21880.44
+    },
+    {
+      "month": "2011-09",
+      "lines": 50226,
+      "anonymous": 9404,
+      "credit": 805,
+      "nonpositive_or_missing_qty": 903,
+      "overlap_lines": 0,
+      "largest_invoice_gbp": 31698.16
+    },
+    {
+      "month": "2011-10",
+      "lines": 60742,
+      "anonymous": 10047,
+      "credit": 1200,
+      "nonpositive_or_missing_qty": 1346,
+      "overlap_lines": 0,
+      "largest_invoice_gbp": 22206.0
+    },
+    {
+      "month": "2011-11",
+      "lines": 84711,
+      "anonymous": 19113,
+      "credit": 1076,
+      "nonpositive_or_missing_qty": 1213,
+      "overlap_lines": 0,
+      "largest_invoice_gbp": 10584.77
+    },
+    {
+      "month": "2011-12",
+      "lines": 25526,
+      "anonymous": 7864,
+      "credit": 360,
+      "nonpositive_or_missing_qty": 390,
+      "overlap_lines": 0,
+      "largest_invoice_gbp": 168469.6
+    }
+  ]
+}

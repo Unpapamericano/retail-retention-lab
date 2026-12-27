@@ -20,9 +20,21 @@ jobs:
       - run: uv run --locked python report.py
       - run: git diff --exit-code -- dashboard.html
       - run: uv run --locked python browser_check.py
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci --prefix qa --ignore-scripts --no-audit
+      - run: uv run --locked python site_review.py --axe
+      - name: Lighthouse regression budgets (five runs per profile)
+        if: github.event_name == 'workflow_dispatch'
+        run: uv run --locked python site_review.py --lighthouse --runs 5
       - name: Optional full source replication
         if: github.event_name == 'workflow_dispatch'
         run: |
           uv run --locked python analyze.py
           if ($LASTEXITCODE) { exit 1 }
-          git diff --exit-code -- '*.csv' profile.json dashboard.html
+          uv run --locked python verify_behavior.py
+          if ($LASTEXITCODE) { exit 1 }
+          git diff --exit-code -- '*.csv' behavior.json overlap.json profile.json quality.json backtest.json dashboard.html
+      - name: Build and verify local candidate (no publication)
+        run: uv run --locked python release.py

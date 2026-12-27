@@ -1,0 +1,135 @@
+{
+  "extra_copies": 14504,
+  "affected_buyers": 573,
+  "affected_invoices": 776,
+  "convention": "All pairs are [unadjusted, adjusted]. Cohort membership and event timestamps do not change.",
+  "gross_gbp": [
+    17743429.178,
+    17431551.178
+  ],
+  "aov_gbp": [
+    479.95,
+    471.52
+  ],
+  "top_share_pct": [
+    31.94,
+    31.89
+  ],
+  "median_spend_gbp": [
+    898.915,
+    869.8
+  ],
+  "reassigned_buyers": 68,
+  "segments": [
+    {
+      "recency": "Over 90 days",
+      "frequency": "Multiple invoices",
+      "spend": "At/above median",
+      "buyers": [
+        891,
+        887
+      ],
+      "gross_gbp": [
+        2613579.71,
+        2559360.88
+      ]
+    },
+    {
+      "recency": "Over 90 days",
+      "frequency": "Multiple invoices",
+      "spend": "Below median",
+      "buyers": [
+        840,
+        844
+      ],
+      "gross_gbp": [
+        426195.51,
+        422937.99
+      ]
+    },
+    {
+      "recency": "Over 90 days",
+      "frequency": "One invoice",
+      "spend": "At/above median",
+      "buyers": [
+        70,
+        69
+      ],
+      "gross_gbp": [
+        129964.78,
+        128076.11
+      ]
+    },
+    {
+      "recency": "Over 90 days",
+      "frequency": "One invoice",
+      "spend": "Below median",
+      "buyers": [
+        1188,
+        1189
+      ],
+      "gross_gbp": [
+        299018.58,
+        295528.77
+      ]
+    },
+    {
+      "recency": "Within 90 days",
+      "frequency": "Multiple invoices",
+      "spend": "At/above median",
+      "buyers": [
+        1954,
+        1957
+      ],
+      "gross_gbp": [
+        13820879.72,
+        13578660.58
+      ]
+    },
+    {
+      "recency": "Within 90 days",
+      "frequency": "Multiple invoices",
+      "spend": "Below median",
+      "buyers": [
+        570,
+        567
+      ],
+      "gross_gbp": [
+        314600.41,
+        307796.38
+      ]
+    },
+    {
+      "recency": "Within 90 days",
+      "frequency": "One invoice",
+      "spend": "At/above median",
+      "buyers": [
+        24,
+        26
+      ],
+      "gross_gbp": [
+        39255.12,
+        41041.18
+      ]
+    },
+    {
+      "recency": "Within 90 days",
+      "frequency": "One invoice",
+      "spend": "Below median",
+      "buyers": [
+        341,
+        339
+      ],
+      "gross_gbp": [
+        99935.35,
+        98149.29
+      ]
+    }
+  ],
+  "changed_monthly_invoice_max_gbp": {
+    "2010-12": [
+      31770.98,
+      15885.49
+    ]
+  }
+}

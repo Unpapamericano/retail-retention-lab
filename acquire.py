@@ -6,6 +6,7 @@ import shutil
 from datetime import datetime, timezone
 from pathlib import Path
 from subprocess import run
+from tempfile import TemporaryDirectory
 from zipfile import ZipFile
 
 ROOT = Path(__file__).resolve().parent
@@ -53,8 +54,13 @@ def acquire():
     with ZipFile(ARCHIVE) as archive:
         (member,) = [name for name in archive.namelist() if name.lower().endswith(".xlsx")]
         if not BOOK.exists():
-            with archive.open(member) as src, BOOK.open("xb") as out:
-                shutil.copyfileobj(src, out)
+            with TemporaryDirectory(dir=DATA) as stage:
+                candidate = Path(stage) / "workbook.xlsx"
+                with archive.open(member) as src, candidate.open("xb") as out:
+                    shutil.copyfileobj(src, out)
+                if meta and digest(candidate) != meta["workbook_sha256"]:
+                    raise ValueError("Extracted workbook does not match the manifest")
+                candidate.rename(BOOK)
     book_sha = digest(BOOK)
     if meta and meta["workbook_sha256"] != book_sha:
         raise ValueError("Unexpected workbook hash")

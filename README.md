@@ -1,4 +1,15 @@
-# Retail Retention Lab | Is 90 days too early to call churn?
+# Customer Retention Intelligence | Cohort analysis with Python and DuckDB
+
+**Business decision:** use 90 days of inactivity as a review point, not a churn label. This reproducible analytics project follows **1,067,371 original transaction lines** from UCI Online Retail II through invoice reconciliation, complete observation windows and an offline decision dashboard.
+
+| Question | Verified result | Interpretation |
+|---|---|---|
+| How many buyers repeat within 90 days? | **2,462 / 5,249 (46.90%)** in 21 complete entry cohorts | First *observed* order is not necessarily acquisition. Excluding the opening month gives 43.69%. |
+| How many return later? | **781 / 2,637 (29.62%)** of day-90 non-repeaters in 18 cohorts observed through day 180 | A reminder cannot take credit for all subsequent orders. |
+| How concentrated is historical spending? | **59 of 5,878 buyers contributed 31.89%** of overlap-adjusted gross order value | Eight RFM segments separate recency, invoice frequency and historical spend. Neither gross value nor past spend is profit or predicted CLV. |
+| Should CRM target by first-basket breadth? | **No operational rollout.** On 419 later buyers the model forecast 34.29% returns; 22.91% returned | The small Brier improvement is not robust across six holdout months and does not establish uplift. |
+
+**Start here:** open `dashboard.html` locally for the release candidate. Explore the cohort matrix and time-to-repeat view, then inspect [source quality](quality.json), [RFM aggregates](behavior.json), [overlap sensitivity](overlap.json) and the [model card](docs/methodology.md). No account, server or raw customer records are required.
 
 **[Open the interactive dashboard →](https://unpapamericano.github.io/retail-retention-lab/)** · [Inspect the SQL](retention.sql) · [Check the automated tests](https://github.com/Unpapamericano/retail-retention-lab/actions/workflows/checks.yml)
 
@@ -9,6 +20,10 @@
 [![Real dashboard capture showing the 90-day rate and the same-sample comparison](preview.png)](https://unpapamericano.github.io/retail-retention-lab/)
 
 **Explore without installing anything:** download [dashboard.html](dashboard.html) using GitHub's Download raw file button, then open it locally. It works offline. Select **Same cohorts through 180 days** to hold the population constant. Exclude the opening month to see the effect of incomplete purchase history.
+
+**Local review candidate (not yet deployed):** the [day-90 backtest](backtest.json) compares a first-basket model with the historical return rate. Its Brier score was 0.188592 versus 0.190851 on 419 later buyers; the six-month resampling interval for the difference includes zero. This does not justify choosing campaign recipients by score. See [verification results and reproduction commands](STATUS.md#reproduce-from-the-lab-root). The published dashboard may differ from the local HTML.
+
+**Engineering review:** [Business decision](docs/business-case.md) · [Architecture & provenance](docs/architecture.md) · [Data quality](docs/data-quality.md) · [KPI contracts](docs/data-dictionary.md) · [Sensitivity & model card](docs/methodology.md) · [Performance measurements](docs/performance.md) · [Limitations](docs/limitations.md) · [Validation and review](docs/validation.md). Open **Buyer segments, order value and sensitivity** in the standalone HTML for verified historical results, or download [the aggregate JSON](behavior.json). To use adjacent evidence downloads offline, keep the aggregate files next to the HTML; the interactive dashboard itself remains self-contained.
 
 ## Two questions, two denominators
 
@@ -25,6 +40,16 @@ The matched sample answers **when** customers return. For the broadest fully obs
 
 [Monthly results](retention.csv) · [Coverage audit](coverage.csv) · [SQL](retention.sql) · [Source manifest](source.json) · [Spanish brief](INFORME.md)
 
+## Time to repeat | what happens after day 90?
+
+Open **Time to repeat** in the standalone dashboard. Choose any 30-day starting point from day 0 to day 150. The new view estimates the chance of a *first* repeat in the following 30 days among buyers who have not yet returned. The original filters apply only to **Cohort rates**.
+
+![Time to repeat with day 90 selected](timing.png)
+
+At day 90, 2,797 buyers were still under observation without a repeat. There were 361 first repeats and 40 observation cutoffs in the next 30 days. The Kaplan–Meier conditional estimate is **12.98%**. In the 18 fully followed cohorts, the observed fraction is 336 / 2,637 = **12.74%**. Neither figure measures the effect of sending a reminder.
+
+[Risk table](survival.csv) · [Event-time SQL](survival.sql) · [Estimator](survival.py) · [Methods and limitations](SURVIVAL.md)
+
 ## Reproduce locally
 
 Windows PowerShell 5.1, uv, CPython 3.12.14 x64 and Windows curl.exe. Run from the project directory. The setup command uses a child process to keep environment changes local. No virtual environment activation is needed.
@@ -39,7 +64,7 @@ Start-Process .\dashboard.html
 .\.venv\Scripts\python.exe browser_check.py
 ```
 
-`uv.lock` pins DuckDB 1.5.6 and python-calamine 0.11.0. Tests use synthetic boundaries and public aggregate regression snapshots; no workbook is needed for them. `browser_check.py` uses Playwright with installed Edge in a fresh offline browser context (`--capture` refreshes the screenshot). Run `python report.py` with the project interpreter to regenerate the HTML from the CSVs alone. `analyze.py` calls `acquire.py`, downloads the UCI ZIP when absent, checks local SHA-256 pins, reads the workbook, validates the schema and counts, and runs `retention.sql` in memory. The first download needs internet. A changed archive fails closed; do not silently replace the manifest. Raw files stay in ignored `data/`; share only the aggregate outputs. The transient projection is removed after import.
+`uv.lock` pins DuckDB 1.5.6 and python-calamine 0.11.0. Tests use synthetic boundaries and public aggregate regression snapshots; no workbook is needed for them. `browser_check.py` uses Playwright with installed Edge in a fresh offline browser context (`--capture` refreshes the screenshot). Run `python report.py` with the project interpreter to regenerate the HTML from the aggregate CSV/JSON files and templates. `analyze.py` calls `acquire.py`, downloads the UCI ZIP when absent, checks local SHA-256 pins, reads the workbook, validates the schema and counts, and runs `retention.sql` in memory. The first download needs internet. A changed archive fails closed; do not silently replace the manifest. Raw files stay in ignored `data/`; share only the aggregate outputs. The transient projection is removed after import.
 
 ```mermaid
 flowchart LR
@@ -75,7 +100,7 @@ See [profile.json](profile.json) for the eight source headers, timestamps and co
 
 - Including the 32 mature September 2011 starters gives 2,484 / 5,281 = **47.04%**. The other 597 buyers lack full individual follow-up. September's 22 / 32 is not an estimate for all 189 September starters.
 - History starts on 2009-12-01 at 07:45. Earlier purchases are invisible. The first cohort may include established buyers; excluding December 2009 gives 1,876 / 4,294 = **43.69%**. This sensitivity check does not eliminate left truncation.
-- Local verification: 15 automated tests across `test_retention.py` and `test_report.py`, plus 16 dashboard filter combinations, CSV export and a mobile width check. [CI](.github/workflows/checks.yml) runs the offline checks on Windows. The full UCI download and rebuild are optional on manual dispatch. The real run independently groups the SQL-filtered lines in Python and checks every monthly denominator and numerator. This cross-check shares the line filter; it is not independent validation of source completeness. Two full executions produced identical aggregate CSV hashes.
+- Local verification includes synthetic boundary tests, aggregate regression tests, 16 dashboard filter combinations, six time landmarks, both CSV exports and mobile width checks. [Windows CI configuration](.github/workflows/checks.yml) includes optional full replication on manual dispatch. Python independently filters the shared projection and checks every cohort denominator and numerator; it cannot verify completeness of UCI's underlying records. Two full executions produced identical aggregate CSV hashes. See the [release checklist](docs/release.md).
 
 ## Attribution
 

@@ -1,0 +1,15 @@
+# Architecture and provenance
+
+`source.json` identifies Daqing Chen's UCI Online Retail II release by DOI (10.24432/C5CG6D), ZIP member, capture time and locally calculated archive/workbook SHA-256. These hashes, rather than a guessed semantic version, identify the input. The extract is a historical snapshot, not an up-to-date customer feed. CC BY 4.0 attribution and a description of modifications travel with the dashboard.
+
+1. `acquire.py` verifies pinned bytes before using them. `analyze.extract` verifies the two sheet schemas, timestamps and populations; a short-lived typed projection omits names, country and descriptions.
+2. `retention.sql` builds buyer-invoice and buyer-outcome grains in memory. An independent Python grouping reconstructs every cohort/window and cover count. `contracts.py` checks the dimensional joins and exclusion flows.
+3. `behavior.sql` derives a separate gross-value ledger. It cannot change the purchase grain. `behavior.py` exports only aggregate statistics. `verify_behavior.py` independently repeats the value and population calculations in Python using decimal arithmetic on the projection. `survival.sql`, `landmark.sql` and `evaluate.py` address separate estimands.
+4. CSV/JSON and offline HTML are built in a temporary directory. Checks precede replacement of individual files. This is not a transactional multi-file release: bundle from a completed single-writer run. Unversioned performance logs do not affect deterministic outputs.
+5. `site_review.py` serves an allow-list at the Pages subpath on loopback. Never deploy the repository root, `data/`, raw workbook, projection, or browser profiles. The release includes the HTML, preview, sitemap and aggregate evidence only.
+
+The workbook reader, Python and DuckDB are already locked. A server, GPU, warehouse, feature store, dbt service or client-side chart library would introduce a maintenance boundary without solving an observed correctness problem. No claim is made that another engine is slower.
+
+## Public methodological references
+
+These are analogies, not imported standards or claims of affiliation, certification, endorsement or proprietary access. [NVIDIA's CUDA Best Practices Guide](https://docs.nvidia.com/cuda/cuda-c-best-practices-guide/index.html) motivates measuring before optimizing; this workload does not use CUDA. [Alibaba Cloud DataWorks Data Quality](https://www.alibabacloud.com/help/en/dataworks/user-guide/data-quality/) motivates explicit rules and alert severity. [TSMC's public quality overview](https://www.tsmc.com/english/dedicatedFoundry/quality) motivates separating process signals from confirmed defects; manufacturing control limits do not transfer to seasonal retail data. [Swisscom public reporting](https://www.swisscom.ch/en/about/investors/reports.html) and [Swiss Re public financial and risk reporting](https://www.swissre.com/investors/financial-information.html) are reference points for traceability and explicit risk limits, not grounds for claiming regulatory compliance.
