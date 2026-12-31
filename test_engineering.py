@@ -56,6 +56,25 @@ class Engineering(unittest.TestCase):
                 (rule["status"], rule["severity"], rule["observed"]), ("FAIL", "BLOCKER", 1)
             )
 
+    def test_missing_coverage_counts_unaccounted_outcomes_as_blockers(self):
+        self.db.execute("delete from coverage")
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "failure.json"
+            with self.assertRaisesRegex(ValueError, "Quality gate"):
+                audit(self.db, path)
+            report = json.loads(path.read_text(encoding="utf-8"))
+        self.assertEqual(report["violations"]["unbalanced_coverage"], 1)
+        rule = next(r for r in report["rules"] if r["rule_id"] == "unbalanced_coverage")
+        self.assertEqual((rule["status"], rule["severity"]), ("FAIL", "BLOCKER"))
+
+    def test_missing_window_count_is_a_blocker(self):
+        self.db.execute("create temp table staging_windows as select * from windows")
+        self.db.execute("update staging_windows set repeaters = null where days = 30")
+        self.db.execute("create or replace temp view windows as select * from staging_windows")
+
+        with self.assertRaisesRegex(ValueError, "'cross_window_errors': 1"):
+            audit(self.db)
+
     def test_calibration_edges_and_empty_bands(self):
         with tempfile.TemporaryDirectory() as tmp:
             path = Path(tmp) / "bins.csv"
