@@ -44,9 +44,10 @@ def audit(con: duckdb.DuckDBPyConnection, failure_path: Path | None = None) -> d
         "orphan_orders": "select count(*) from purchases anti join outcomes using(customer_id)",
         "orphan_outcomes": "select count(*) from outcomes anti join purchases using(customer_id)",
         "invalid_repeat": "select count(*) from outcomes where next_at <= first_at",
-        "cross_window_errors": """select count(*) from windows where repeaters>buyers or buyers<=0""",
-        "unbalanced_coverage": """select abs((select sum(identified_starters) from coverage)
-              - (select count(*) from outcomes))""",
+        "cross_window_errors": """select count(*) from windows where buyers is null
+            or repeaters is null or repeaters<0 or repeaters>buyers or buyers<=0""",
+        "unbalanced_coverage": """select abs((select coalesce(sum(identified_starters), 0)
+              from coverage) - (select count(*) from outcomes))""",
     }
     failures = {name: con.execute(sql).fetchone()[0] for name, sql in checks.items()}
     failures["unbalanced_filter"] = abs(
